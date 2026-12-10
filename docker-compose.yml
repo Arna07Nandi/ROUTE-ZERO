@@ -1,0 +1,17 @@
+services:
+  routezero:
+    build: .
+    container_name: routezero-proxy
+    ports:
+      - "8088:8088"
+    environment:
+      - ROUTEZERO_LIVE=${ROUTEZERO_LIVE:-0}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.env
+*.db
+*.db-wal
+*.db-shm
+routezero.sarif
+routezero-audit.json
+routezero-impact-map.html

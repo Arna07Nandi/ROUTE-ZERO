@@ -1,0 +1,47 @@
+{
+  "version": "0.3.0",
+  "date_utc": "2026-12-02",
+  "environment": {
+    "os": "Linux-6.12.105+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "cpu_count": 2,
+    "upstream_mode": "local dry-run (no external network calls)"
+  },
+  "self_audit_false_positive_check": {
+    "files_checked": 12,
+    "findings": 0,
+    "health_score": 100,
+    "elapsed_ms": 111.99
+  },
+  "unit_and_integration_tests": {
+    "total": 16,
+    "passed": 16
+  },
+  "http_tcp_benchmark_500_reqs": {
+    "requests": 500,
+    "http_rps": 930.0,
+    "p50_ms": 0.87,
+    "p95_ms": 1.52,
+    "p99_ms": 1.99
+  },
+  "in_process_1m_benchmark": {
+    "requests": 1000000,
+    "cpu_workers": 2,
+    "wall_seconds": 87.737,
+    "aggregate_rps": 11397.7,
+    "sampled_p50_ms": 0.076,
+    "sampled_p95_ms": 0.344,
+    "sampled_p99_ms": 0.397,
+    "baseline_usd": 3209.8,
+    "actual_usd": 169.47,
+    "savings_pct": 94.72,
+    "zero_cache_pure_routing_savings_pct": 56.57,
+    "entity_guard_collisions_blocked": 1082790,
+    "breaker_blocks": 8704,
+    "secrets_redacted": 198000
+  },
+  "chaos_fuzz_suite": {
+    "total": 9,
+    "passed": 9
+  }
+}

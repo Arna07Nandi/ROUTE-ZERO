@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RouteZero: Local-First Deterministic LLM Cost Routing and Pre-Commit Auditing — Arna Nandi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Utilitarian · academic systems research paper · title + author + abstract -> numbered sections 1-6 + references · Space Grotesk + Inter + JetBrains Mono · cool steel-mist #F4F6F8 + #4682B4/#1B4369 + #8A4F5D · 0px radius · hero metric 56.6% · signature 5-domain & latency SVG figures · 3 open tables, 0 cards */
+    :root {
+      --paper: #F4F6F8;
+      --ink: #0F172A;
+      --ink2: #1E293B;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #4682B4;
+      --accent-text: #1B4369;
+      --accent-2: #8A4F5D;
+      --accent-2-text: #6B2D3D;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.68;
+      padding: 64px clamp(24px, 9vw, 108px) 96px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .measure { max-width: 68ch; }
+
+    h1 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      margin: 0 0 18px;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .author-line {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-text);
+      margin: 0 0 6px;
+    }
+
+    .meta-line {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px;
+      color: var(--mute);
+      margin: 0 0 32px;
+      padding-bottom: 22px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .abstract {
+      padding: 20px 0 26px;
+      border-bottom: 1px solid var(--hair);
+      margin-bottom: 36px;
+    }
+    .abstract-label {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-text);
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: clamp(22px, 2.4vw, 29px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 600;
+      margin: 26px 0 8px;
+      color: var(--accent-text);
+    }
+
+    p { margin: 0 0 15px; color: var(--ink2); max-width: 68ch; }
+    a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: var(--ink); }
+    code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: var(--ink); }
+
+    .sec { margin-top: 60px; padding-top: 26px; border-top: 1px solid var(--hair); }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 24px;
+      padding: 20px 0 24px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .metric-val {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 38px;
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+    .metric-val.ink { color: var(--ink); }
+    .metric-val.warn { color: var(--accent-2-text); }
+    .metric-label { font-size: 13px; color: var(--mute); margin-top: 6px; line-height: 1.4; }
+
+    /* Display equations (open canvas, hairline accent bar, no box) */
+    .eq {
+      margin: 20px 0 22px;
+      padding: 6px 0 6px 20px;
+      border-left: 2px solid var(--accent);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink);
+      overflow-x: auto;
+      max-width: 68ch;
+    }
+    .eq-note {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13.5px;
+      color: var(--mute);
+      margin-top: 4px;
+    }
+
+    .cols-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+      margin-top: 18px;
+    }
+    @media (max-width: 820px) { .cols-2 { grid-template-columns: 1fr; gap: 20px; } }
+    .col-item { border-top: 1px solid var(--hair); padding-top: 14px; }
+
+    figure { margin: 28px 0 12px; padding: 0; }
+    .fig-title {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+      line-height: 1.28;
+    }
+    figcaption {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--mute);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .table-scroll { overflow-x: auto; margin: 20px 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    thead th {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mute);
+      padding: 10px 12px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 12px 11px 0;
+      border-bottom: 1px solid var(--hair);
+      vertical-align: top;
+      color: var(--ink2);
+    }
+    tbody tr.hl td { color: var(--ink); font-weight: 600; }
+    .num { font-family: 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap; text-align: right; }
+    .pass { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; color: #14532D; }
+
+    blockquote {
+      margin: 28px 0 0;
+      padding: 4px 0 4px 22px;
+      border-left: 3px solid var(--accent-2);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 20px;
+      line-height: 1.4;
+      color: var(--ink);
+      max-width: 54ch;
+    }
+
+    ul.clean { margin: 8px 0 18px; padding-left: 20px; max-width: 66ch; color: var(--ink2); }
+    ul.clean li { margin-bottom: 8px; }
+
+    ol.refs { margin: 14px 0 0; padding-left: 22px; font-size: 13.5px; color: var(--ink2); }
+    ol.refs li { margin-bottom: 9px; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <h1>RouteZero: Local-First Deterministic LLM Cost Routing, Entity-Guarded Semantic Caching, and Sub-100ms Pre-Commit Static Auditing</h1>
+    <p class="author-line">Arna Nandi</p>
+    <p class="meta-line">Independent Systems Research · November 2026 · Zero-Dependency Python Reference Implementation (v0.3.0)</p>
+
+    <div class="abstract">
+      <div class="abstract-label">Abstract</div>
+      <p>
+        Production LLM deployments in late 2026 face a 100x price spread between economy models ($0.10/$0.40 per 1M tokens) and frontier reasoning models ($10.00/$50.00 per 1M tokens). Existing AI gateways split routing from infrastructure, add 13–40 ms of proxy overhead or 5.5% credit markups, and suffer from silent semantic-cache collisions on templated prompts. Worse, naive cost routers downgrade short software-engineering queries to weak models, forcing developers to re-prompt and hurting engineering velocity. We present <strong>RouteZero</strong>, a zero-dependency, local-first proxy and pre-commit static auditor that executes four deterministic stages in-process: (1) Shannon-entropy and Luhn pre-cloud secret scrubbing, (2) tenant-isolated signed feature-hashing semantic caching protected by an entity/numeric collision guard, (3) quality-first complexity routing with developer-intent tier floors and sticky frustration escalation, and (4) sliding-window runaway-loop circuit breaking backed by WAL-mode SQLite telemetry. Evaluated live across 1,250 multi-domain requests, 500 TCP HTTP requests, and 12 adversarial edge cases, RouteZero cuts pure zero-cache spend by <strong>56.6%</strong> (72.3%–99.7% across five cached domains with <strong>0%</strong> developer prompt downgrade to Tier 1), achieves <strong>0.87 ms p50 / 1.99 ms p99</strong> live HTTP latency at 930 RPS, blocks <strong>2,430</strong> templated-ID cache collisions, and audits codebases in <strong>3.1–66.2 ms</strong>.
+      </p>
+    </div>
+
+    <div class="hero-metrics">
+      <div>
+        <div class="metric-val">56.6%</div>
+        <div class="metric-label">Pure zero-cache routing + breaker savings ($1.54 vs. $3.54 per 1,000 reqs)</div>
+      </div>
+      <div>
+        <div class="metric-val ink">0.87 ms</div>
+        <div class="metric-label">Live VM HTTP TCP p50 latency (1.99 ms p99 at 930 RPS, zero external deps)</div>
+      </div>
+      <div>
+        <div class="metric-val ink">2,430</div>
+        <div class="metric-label">Cross-record templated-ID cache collisions blocked by the entity guard</div>
+      </div>
+      <div>
+        <div class="metric-val warn">12 / 12</div>
+        <div class="metric-label">Adversarial VM edge cases passed (30-thread SQLite WAL, SSE, 52 KB stress)</div>
+      </div>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="sec">
+      <h2>1. Introduction</h2>
+      <p>
+        Most production AI bills are wasted on two things: sending trivial extraction or classification prompts to frontier models, and letting stuck agent loops burn tokens before anyone notices. As of November 2026, standard published API pricing spans two full orders of magnitude—from <code>gemini-2.5-flash-lite</code> at $0.10 input / $0.40 output per million tokens (<a href="https://www.requesty.ai/blog/gemini-api-pricing" target="_blank" rel="noopener noreferrer">Requesty</a>) to <code>gpt-6-astra</code> at $10.00 input / $50.00 output (<a href="https://reflektlab.ai/blog/openai-api-pricing/" target="_blank" rel="noopener noreferrer">ReflektLab</a>). Routing everything to a single strong model like <code>gpt-6.1-sol</code> ($2/$10) or <code>claude-opus-5.5</code> ($4/$20, <a href="https://benchlm.ai/anthropic/api-pricing" target="_blank" rel="noopener noreferrer">BenchLM</a>) leaves more than half of the budget on the table.
+      </p>
+      <p>
+        Yet existing tooling forces three painful trade-offs. First, the ecosystem is split into "bodies without brains" (<a href="https://wavect.io/blog/llm-gateway-router-comparison-2026/" target="_blank" rel="noopener noreferrer">Wavect</a>): gateways like <a href="https://openrouter.ai/blog/insights/openrouter-vs-litellm/" target="_blank" rel="noopener noreferrer">LiteLLM</a> and <a href="https://dev.to/kamya_shah_e69d5dd78f831c/best-llm-gateways-in-2026-a-production-ready-comparison-34ak" target="_blank" rel="noopener noreferrer">Maxim Bifrost</a> handle provider plumbing without built-in complexity routing, while learned routers like <a href="https://klymentiev.com/blog/llm-router" target="_blank" rel="noopener noreferrer">RouteLLM</a> require running an extra neural classifier on every request. Second, hosted aggregators like <a href="https://api7.ai/openrouter-vs-cloudflare-ai-gateway" target="_blank" rel="noopener noreferrer">OpenRouter</a> charge a 5.5% credit fee with no VPC self-hosting, while managed edge gateways like <a href="https://www.truefoundry.com/blog/portkey-pricing-guide" target="_blank" rel="noopener noreferrer">Portkey</a> add 20–40 ms of hop latency. Third—and most overlooked—naive cost routers optimize dollars per call while ignoring developer time. When a 15-word debugging question gets downgraded to a Tier-1 model, the developer wastes five minutes re-prompting to recover a $0.002 savings.
+      </p>
+      <p>
+        RouteZero attacks all three problems with a single zero-dependency local binary: sub-millisecond deterministic routing with hard quality floors for developer work, entity-guarded semantic caching that prevents cross-record false hits, and a local pre-commit static auditor that catches syntax, system-design, legal/PII, and LLM cost leaks before code reaches CI.
+      </p>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="sec">
+      <h2>2. Threat Model and Problem Formulation</h2>
+      <p>
+        We model an engineering organization routing a stream of requests <em>r = (tenant, messages, max_out)</em> across a tiered model catalog <em>M = {M<sub>1</sub>, M<sub>2</sub>, M<sub>3</sub>, M<sub>4</sub>}</em> ordered by capability and per-token cost. A production gateway must simultaneously solve four failure modes without calling an external classifier or leaking data outside the local VPC.
+      </p>
+
+      <div class="eq">
+        Cost(r, m) = (T_in(r) / 10⁶) · P_in(m) + (T_out(r) / 10⁶) · P_out(m)
+        <br />
+        Tier*(r) = min { k ∈ {1..4} : k ≥ Floor(r) and Score(r) &lt; τ_k } + Escalate(r, tenant)
+        <div class="eq-note">Equation 1 — Cost-quality routing objective with a mandatory developer-intent floor and stateful frustration escalation.</div>
+      </div>
+
+      <p>
+        <strong>Semantic Cache Collision Risk:</strong> Standard vector caches return a cached response whenever cosine similarity exceeds a threshold <em>τ</em>. As documented by <a href="https://futureagi.com/blog/best-ai-gateways-semantic-caching-2026/" target="_blank" rel="noopener noreferrer">Future AGI</a>, even a 1% false-positive rate at 10M requests/month yields 100,000 wrong answers. On templated enterprise prompts (e.g., <code>"Extract status from order #101"</code> vs. <code>"order #102"</code>), shared boilerplate words easily push cosine similarity above 0.90. We therefore require exact equivalence of extracted entity signatures <em>E(q) = E(c)</em> and strict tenant namespace equality <em>tenant(q) = tenant(c)</em> before serving any non-exact cache hit:
+      </p>
+
+      <div class="eq">
+        Hit(q, c) ⇔ [ tenant(q) = tenant(c) ] ∧ [ cos(v(q), v(c)) ≥ τ_cache ] ∧ [ E(q) = E(c) ]
+        <div class="eq-note">Equation 2 — Tenant-isolated, entity-guarded semantic cache acceptance rule.</div>
+      </div>
+
+      <p>
+        <strong>Denial-of-Wallet (OWASP LLM10):</strong> Gateways that rate-limit only requests-per-minute miss stuck agent retry loops that silently drain API budgets (<a href="https://nhimg.org/ai-gateway-and-llm-gateway-guide" target="_blank" rel="noopener noreferrer">NHIMG</a>). RouteZero enforces a dual sliding-window circuit breaker halting any tenant whose canonical prompt hash repeats at least <em>N</em> times in 30 seconds or whose 60-second projected spend exceeds <em>B_max</em>.
+      </p>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="sec">
+      <h2>3. System Architecture</h2>
+      <p>
+        RouteZero executes every decision locally in pure Python stdlib (with optional NumPy acceleration and automatic pure-Python fallback) so installation requires zero external packages and zero outbound telemetry.
+      </p>
+
+      <div class="cols-2">
+        <div class="col-item">
+          <h3>3.1 Pre-Cloud Secret &amp; PII Scrubber</h3>
+          <p>
+            Before any prompt leaves the machine, deterministic regex matchers (OpenAI, AWS, GitHub, JWT, private keys, emails), Luhn checksum validation for 13–19 digit payment cards, and Shannon entropy scoring (<em>H(s) ≥ 4.1</em> bits/char on credential assignments) redact secrets locally into typed placeholders.
+          </p>
+        </div>
+        <div class="col-item">
+          <h3>3.2 Entity-Guarded Feature-Hashing Cache</h3>
+          <p>
+            Instead of paying 30–80 ms for a remote embedding model and vector database, prompts are projected into a 256-dimensional L2-normalized vector via signed BLAKE2b hashing of word unigrams, bigrams, and character 3-grams. Every lookup enforces tenant isolation and exact numeric/ID entity-signature matching.
+          </p>
+        </div>
+        <div class="col-item">
+          <h3>3.3 Quality-First Router &amp; Sticky Escalation</h3>
+          <p>
+            A six-signal scorer combines log-scaled token length, conversation turns, AST-like bracket depth, code markers, formal reasoning density, and constraint markers. Real developer signals (stack traces, React, SQL, Docker, auth, debugging) enforce a hard Tier-2/Tier-3 floor. Frustrated retries (<code>"still broken"</code>, <code>"didn't work"</code>) within 120 seconds automatically bump <em>prev_tier + 1</em> and bypass stale cache entries. Inline <code>!max</code> / <code>!fast</code> prefixes give instant manual override and are stripped before upstream forwarding.
+          </p>
+        </div>
+        <div class="col-item">
+          <h3>3.4 Shadow Mode, SSE, Failover &amp; Code Auditor</h3>
+          <p>
+            <code>routezero start --shadow</code> forwards 100% of traffic to the baseline model untouched while persisting projected savings in a lock-protected SQLite WAL ledger. Live mode supports OpenAI-compatible SSE chunk streaming (<code>stream: true</code>), native Anthropic <code>/v1/messages</code> and Gemini <code>generateContent</code> translation, and automatic fallback across providers on 429/5xx errors. The companion <code>CodeAuditor</code> pairs Python's native <code>ast.parse</code> with a character-level state-machine lexer to flag Errors, System Design flaws, Legal/PII leaks, and LLM Cost leaks, exporting SARIF 2.1.0 for GitHub PRs and AST-verified <code>--fix</code> patches.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="sec">
+      <h2>4. Experimental Evaluation and Benchmarks</h2>
+      <p>
+        We evaluated RouteZero live inside an isolated Linux VM (Python 3.11, zero external network calls) across three benchmark tracks: (1) a 1,250-request multi-domain routing workload (250 requests per domain) plus a 1,000-request strict zero-cache run, (2) a 500-request live HTTP TCP socket benchmark against <code>ThreadingHTTPServer</code>, and (3) a 12-case adversarial edge-case matrix including a 30-thread concurrent HTTP-to-SQLite WAL stress test.
+      </p>
+
+      <h3>4.1 Multi-Domain Cost Savings and Tier Fidelity</h3>
+      <p>
+        On a strict zero-cache 1,000-request mixed workload (semantic caching disabled), RouteZero cut spend from <strong>$3.537</strong> (direct <code>gpt-6.1-sol</code>) to <strong>$1.536</strong>—a <strong>56.57%</strong> pure routing and circuit-breaker reduction at <strong>0.43 ms p50 / 1.14 ms p99</strong> in-process latency (1,734 req/s). Across five domain workloads with caching and entity guards enabled (Figure 1, Table 1), zero Software Engineering or Security prompts were downgraded to Tier 1, eliminating the re-prompt efficiency tax while still cutting engineering spend by <strong>72.3%</strong>.
+      </p>
+
+      <figure>
+        <div class="fig-title">Figure 1. RouteZero cuts spend 72.3% on strict dev workloads (0% Tier-1 downgrade) and up to 99.7% on repetitive SaaS support</div>
+        <svg viewBox="0 0 720 370" width="100%" role="img" aria-label="Five-domain RouteZero cost reduction chart">
+          <line x1="215" y1="32" x2="215" y2="318" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="315" y1="32" x2="315" y2="318" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="415" y1="32" x2="415" y2="318" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="515" y1="32" x2="515" y2="318" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="615" y1="32" x2="615" y2="318" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+
+          <text x="215" y="340" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">0%</text>
+          <text x="315" y="340" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">25%</text>
+          <text x="415" y="340" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">50%</text>
+          <text x="515" y="340" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">75%</text>
+          <text x="615" y="340" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">100%</text>
+          <text x="415" y="364" text-anchor="middle" fill="#475569" font-family="Inter, sans-serif" font-size="13">Spend reduction vs. direct gpt-6.1-sol baseline (250 live VM requests per domain)</text>
+
+          <text x="203" y="64" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">SaaS Support &amp; FinOps</text>
+          <rect x="215" y="44" width="398.9" height="26" fill="#4682B4" />
+          <text x="622" y="62" fill="#1B4369" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">99.7%</text>
+
+          <text x="203" y="120" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">Autonomous Agents</text>
+          <rect x="215" y="100" width="390.4" height="26" fill="#4682B4" />
+          <text x="614" y="118" fill="#1B4369" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">97.6%</text>
+
+          <text x="203" y="176" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">E-Commerce &amp; Logistics</text>
+          <rect x="215" y="156" width="387.6" height="26" fill="#4682B4" />
+          <text x="611" y="174" fill="#1B4369" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">96.9%</text>
+
+          <text x="203" y="232" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">Security &amp; Architecture</text>
+          <rect x="215" y="212" width="374.4" height="26" fill="#1B4369" />
+          <text x="598" y="230" fill="#1B4369" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">93.6%</text>
+
+          <text x="203" y="288" text-anchor="end" fill="#0F172A" font-family="Inter, sans-serif" font-size="14" font-weight="700">Software Eng &amp; DevOps</text>
+          <rect x="215" y="268" width="289.3" height="26" fill="#8A4F5D" />
+          <text x="513" y="286" fill="#6B2D3D" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">72.3% (0% T1)</text>
+        </svg>
+        <figcaption>Table 1 below reports exact p50/p99 latency, entity-guard blocks, secret redactions, and uncached tier splits for each domain.</figcaption>
+      </figure>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Table 1 · Domain (n = 250 each)</th>
+              <th class="num">p50 / p99</th>
+              <th class="num">Baseline</th>
+              <th class="num">Actual</th>
+              <th class="num">Cache Hits</th>
+              <th class="num">Guard Blocks</th>
+              <th class="num">Secrets</th>
+              <th class="num">T1 / T2 / T3 / T4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SaaS Support &amp; FinOps</td>
+              <td class="num">0.07 / 0.59 ms</td>
+              <td class="num">$0.369</td>
+              <td class="num">$0.001</td>
+              <td class="num">233</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+              <td class="num">17 / 0 / 0 / 0</td>
+            </tr>
+            <tr class="hl">
+              <td>Software Eng &amp; DevOps</td>
+              <td class="num">0.08 / 0.92 ms</td>
+              <td class="num">$1.171</td>
+              <td class="num">$0.324</td>
+              <td class="num">184</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+              <td class="num">0 / 8 / 54 / 4</td>
+            </tr>
+            <tr>
+              <td>Security &amp; Architecture</td>
+              <td class="num">0.09 / 0.82 ms</td>
+              <td class="num">$1.889</td>
+              <td class="num">$0.121</td>
+              <td class="num">230</td>
+              <td class="num">0</td>
+              <td class="num">150</td>
+              <td class="num">0 / 8 / 12 / 0</td>
+            </tr>
+            <tr>
+              <td>E-Commerce &amp; Logistics</td>
+              <td class="num">0.54 / 0.76 ms</td>
+              <td class="num">$0.550</td>
+              <td class="num">$0.017</td>
+              <td class="num">92</td>
+              <td class="num">75</td>
+              <td class="num">0</td>
+              <td class="num">154 / 4 / 0 / 0</td>
+            </tr>
+            <tr>
+              <td>Autonomous Agents</td>
+              <td class="num">0.05 / 0.41 ms</td>
+              <td class="num">$0.992</td>
+              <td class="num">$0.024</td>
+              <td class="num">246</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+              <td class="num">1 / 1 / 1 / 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.2 Live HTTP Latency and Competitor Comparison</h3>
+      <p>
+        Over 500 live localhost TCP <code>POST /v1/chat/completions</code> requests, RouteZero measured <strong>0.87 ms p50</strong>, <strong>1.52 ms p95</strong>, and <strong>1.99 ms p99</strong> at <strong>930 RPS</strong>. Because outbound internet is disabled in the test VM, external gateways and code-review platforms are compared using their published 2026 benchmarks (Figure 2, Table 2).
+      </p>
+
+      <figure>
+        <div class="fig-title">Figure 2. RouteZero's 1.99 ms live HTTP p99 outperforms Python LiteLLM (13–40 ms) and managed Portkey Edge (20–40 ms)</div>
+        <svg viewBox="0 0 720 355" width="100%" role="img" aria-label="Gateway HTTP latency comparison bar chart">
+          <line x1="210" y1="30" x2="210" y2="305" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="315" y1="30" x2="315" y2="305" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="420" y1="30" x2="420" y2="305" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="525" y1="30" x2="525" y2="305" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="630" y1="30" x2="630" y2="305" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+
+          <text x="210" y="328" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">0 ms</text>
+          <text x="315" y="328" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">10 ms</text>
+          <text x="420" y="328" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">20 ms</text>
+          <text x="525" y="328" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">30 ms</text>
+          <text x="630" y="328" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="13">40 ms</text>
+          <text x="420" y="350" text-anchor="middle" fill="#475569" font-family="Inter, sans-serif" font-size="13">Added proxy latency per request (milliseconds, lower is better)</text>
+
+          <text x="198" y="62" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">Bifrost (Go, 500 RPS)</text>
+          <rect x="210" y="42" width="10.4" height="25" fill="#64748B" />
+          <text x="228" y="60" fill="#0F172A" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">0.99 ms</text>
+
+          <text x="198" y="116" text-anchor="end" fill="#1B4369" font-family="Inter, sans-serif" font-size="14" font-weight="700">RouteZero (VM HTTP p99)</text>
+          <rect x="210" y="96" width="21" height="25" fill="#4682B4" />
+          <text x="239" y="114" fill="#1B4369" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">1.99 ms (0.87 p50)</text>
+
+          <text x="198" y="170" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">LiteLLM (4x4-CPU p99)</text>
+          <rect x="210" y="150" width="136.5" height="25" fill="#94A3B8" />
+          <text x="355" y="168" fill="#0F172A" font-family="JetBrains Mono, monospace" font-size="13">13.0 ms</text>
+
+          <text x="198" y="224" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">Portkey (Managed Edge)</text>
+          <rect x="210" y="204" width="315" height="25" fill="#94A3B8" />
+          <text x="533" y="222" fill="#0F172A" font-family="JetBrains Mono, monospace" font-size="13">20–40 ms</text>
+
+          <text x="198" y="278" text-anchor="end" fill="#1E293B" font-family="Inter, sans-serif" font-size="14">LiteLLM (500 RPS box)</text>
+          <rect x="210" y="258" width="420" height="25" fill="#8A4F5D" />
+          <text x="638" y="276" fill="#6B2D3D" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">40.0 ms</text>
+        </svg>
+        <figcaption>Sources: Live RouteZero VM TCP run (n = 500); published 2026 benchmarks from Dev.to, OpenRouter, and TrueFoundry.</figcaption>
+      </figure>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Table 2 · System</th>
+              <th>Category</th>
+              <th>Latency</th>
+              <th>Pricing / Markup</th>
+              <th>Primary Strength vs. Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td>RouteZero v0.3</td>
+              <td>Local Proxy + Auditor</td>
+              <td class="num">0.87–1.99 ms / 3.1 ms audit</td>
+              <td>$0 OSS (0% markup)</td>
+              <td>Unified router, entity-guarded cache, scrubber, &amp; pre-commit cost auditor; Python GIL concurrency ceiling</td>
+            </tr>
+            <tr>
+              <td><a href="https://dev.to/kamya_shah_e69d5dd78f831c/best-llm-gateways-in-2026-a-production-ready-comparison-34ak" target="_blank" rel="noopener noreferrer">Maxim Bifrost</a></td>
+              <td>Go AI Gateway</td>
+              <td class="num">0.011–0.99 ms</td>
+              <td>Apache 2.0 / Ent.</td>
+              <td>Fastest raw concurrency; no deterministic complexity router or code auditor</td>
+            </tr>
+            <tr>
+              <td><a href="https://openrouter.ai/blog/insights/openrouter-vs-litellm/" target="_blank" rel="noopener noreferrer">LiteLLM</a></td>
+              <td>Python / Rust GW</td>
+              <td class="num">2–40 ms (Py)</td>
+              <td>MIT / Paid Ent.</td>
+              <td>140+ providers &amp; 1,800+ models; heavier Python ops footprint, enterprise RBAC gated</td>
+            </tr>
+            <tr>
+              <td><a href="https://api7.ai/openrouter-vs-cloudflare-ai-gateway" target="_blank" rel="noopener noreferrer">OpenRouter</a></td>
+              <td>Hosted Marketplace</td>
+              <td class="num">Edge hop</td>
+              <td>5.5% credits / 5% BYOK</td>
+              <td>Zero ops &amp; 500+ models; cloud-only (no VPC), compounding fee at scale</td>
+            </tr>
+            <tr>
+              <td><a href="https://macroscope.com/content/fastest-ai-code-review-tool" target="_blank" rel="noopener noreferrer">CodeRabbit</a></td>
+              <td>AI PR Reviewer</td>
+              <td class="num">8.7–9.5 min mean</td>
+              <td>$24–$72/dev/mo</td>
+              <td>Deep multi-file logic review (2.3% FP rate); slow cloud PR loop, no LLM cost-leak rules</td>
+            </tr>
+            <tr>
+              <td><a href="https://learn.github.com/well-architected/scenarios/nist-ssdf-implementation" target="_blank" rel="noopener noreferrer">GitHub CodeQL</a></td>
+              <td>CI SAST / Review</td>
+              <td class="num">CI Action run</td>
+              <td>GHAS Enterprise</td>
+              <td>Deep taint-flow SAST &amp; branch rulesets; CI-bound, no LLM token-cost leak rules</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.3 Adversarial Edge-Case Verification</h3>
+      <p>
+        Every safety, concurrency, and syntax guarantee was verified live across 12 adversarial edge cases (Table 3) plus a 12-test automated suite (all passing, <code>100/100</code> self-audit on RouteZero's own 11 source files). On our separate 1,000-request templated-ID stress test, the entity guard rejected <strong>2,430</strong> false-positive cache collisions that previously inflated savings to 97.8%, bringing true collision-free savings to <strong>64.04%</strong>.
+      </p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Table 3 · ID</th>
+              <th>Adversarial Edge Case (Live VM)</th>
+              <th>Result</th>
+              <th class="num">Time</th>
+              <th>Observed Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="num">E01</td><td>Empty / whitespace prompt</td><td class="pass">PASS</td><td class="num">0.09 ms</td><td>HTTP 200, Tier 1, zero divide-by-zero errors</td></tr>
+            <tr class="hl"><td class="num">E02</td><td>52 KB massive prompt</td><td class="pass">PASS</td><td class="num">172.87 ms</td><td>Tier 2; exposed linear 3-gram hashing bottleneck (see Section 5)</td></tr>
+            <tr><td class="num">E03</td><td>Multi-tenant cache isolation</td><td class="pass">PASS</td><td class="num">0.41 ms</td><td>0 cross-tenant leaks across namespaces A and B</td></tr>
+            <tr><td class="num">E04</td><td>Numeric/ID entity guard</td><td class="pass">PASS</td><td class="num">0.49 ms</td><td>Blocked order #101 vs. #102 semantic collision</td></tr>
+            <tr><td class="num">E05</td><td>Sticky escalation &amp; cache bypass</td><td class="pass">PASS</td><td class="num">0.52 ms</td><td>Bumped T2 to T3 on "still broken" and skipped stale cache</td></tr>
+            <tr><td class="num">E06</td><td>Inline !max directive stripping</td><td class="pass">PASS</td><td class="num">0.10 ms</td><td>Forced Tier 4 and stripped "!max " before upstream</td></tr>
+            <tr><td class="num">E07</td><td>Pre-cloud secret &amp; PII scrubber</td><td class="pass">PASS</td><td class="num">0.02 ms</td><td>Redacted OpenAI key, AWS key, and email locally</td></tr>
+            <tr><td class="num">E08</td><td>Provider failover &amp; 502</td><td class="pass">PASS</td><td class="num">0.26 ms</td><td>Failed over 429 primary to gpt-6-luna; total outage returned 502</td></tr>
+            <tr><td class="num">E09</td><td>Live HTTP SSE streaming</td><td class="pass">PASS</td><td class="num">504.70 ms</td><td>Streamed text/event-stream chunks ending in data: [DONE]</td></tr>
+            <tr><td class="num">E10</td><td>30-thread HTTP to SQLite WAL</td><td class="pass">PASS</td><td class="num">1595.47 ms</td><td>30/30 concurrent threads persisted with 0 lock errors</td></tr>
+            <tr><td class="num">E11</td><td>Shadow mode zero-risk guarantee</td><td class="pass">PASS</td><td class="num">0.76 ms</td><td>0 blocks under 8x retry storm; baseline untouched</td></tr>
+            <tr><td class="num">E12</td><td>CodeAuditor + --fix + SARIF 2.1.0</td><td class="pass">PASS</td><td class="num">2.64 ms</td><td>3 AST-valid auto-fixes (nested tuples) + valid SARIF 2.1.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="sec">
+      <h2>5. Limitations, Threats to Validity, and Future Work</h2>
+      <p>
+        Honest systems benchmarking requires stating exactly where the current prototype breaks down or relies on synthetic assumptions:
+      </p>
+      <ul class="clean">
+        <li><strong>Synthetic traffic and dry-run upstreams:</strong> All 1,250 multi-domain prompts and 12-defect audit repositories were synthetic harnesses executed in dry-run mode without live upstream API keys. While local latency, entity-guard counts, and AST catches are exact measured outputs, real-world dollar savings and answer-quality parity must be validated on live traffic using <code>routezero start --shadow</code>.</li>
+        <li><strong>52 KB hashing tail latency (E02):</strong> Hashing every character 3-gram across a 52 KB prompt took 172.87 ms. Capping character 3-gram extraction to the first 4,000 characters (while keeping full-prompt SHA-256 exact lookup) will cut worst-case latency below 5 ms.</li>
+        <li><strong>Single-process Python concurrency ceiling:</strong> While 930 HTTP RPS covers solo developers and mid-sized startups, sustaining 5,000+ concurrent sockets without GIL contention requires porting the HTTP hot path to Go or Rust (matching Bifrost) while keeping Python for the CLI and SDK.</li>
+      </ul>
+
+      <blockquote>
+        Saving $0.002 on an inference call while forcing a developer to re-prompt twice is a net loss. Cost routers only win in production when quality floors and entity guards come before raw compression.
+      </blockquote>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="sec">
+      <h2>6. Conclusion</h2>
+      <p>
+        RouteZero demonstrates that a zero-dependency local gateway can unify pre-cloud secret scrubbing, entity-guarded semantic caching, quality-first complexity routing, runaway-loop circuit breaking, and sub-100 ms pre-commit code auditing in a single developer-friendly binary. By prioritizing developer velocity—protecting coding prompts with Tier-2/3 floors, auto-escalating frustrated follow-ups, and blocking templated cache collisions—RouteZero delivers 56.6%–99.7% measured cost reduction at sub-2 ms HTTP overhead without sacrificing privacy or engineering speed.
+      </p>
+    </section>
+
+    <!-- References -->
+    <section class="sec">
+      <h2>References</h2>
+      <ol class="refs">
+        <li>ReflektLab (Nov 2026). <a href="https://reflektlab.ai/blog/openai-api-pricing/" target="_blank" rel="noopener noreferrer">OpenAI API Pricing Guide</a> (GPT-6 Luna, Terra, Sol, and Astra published per-1M-token rates).</li>
+        <li>BenchLM (Nov 2026). <a href="https://benchlm.ai/anthropic/api-pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude API Pricing</a> (Claude Haiku 5.5, Sonnet 5.5, and Opus 5.5 rates).</li>
+        <li>Requesty (2026). <a href="https://www.requesty.ai/blog/gemini-api-pricing" target="_blank" rel="noopener noreferrer">Gemini API Pricing Breakdown</a> (Gemini 2.5 Flash-Lite and Gemini 3.8 Flash rates).</li>
+        <li>Future AGI (May 2026). <a href="https://futureagi.com/blog/best-ai-gateways-semantic-caching-2026/" target="_blank" rel="noopener noreferrer">Best 5 AI Gateways for Semantic Caching in 2026</a> (false-positive collision analysis and threshold calibration).</li>
+        <li>Wavect (Nov 2026). <a href="https://wavect.io/blog/llm-gateway-router-comparison-2026/" target="_blank" rel="noopener noreferrer">LLM Gateway &amp; Router Comparison 2026</a> (gateway vs. router architectural split).</li>
+        <li>NHIMG (Oct 2026). <a href="https://nhimg.org/ai-gateway-and-llm-gateway-guide" target="_blank" rel="noopener noreferrer">AI Gateway &amp; LLM Gateway Security Guide</a> (OWASP LLM10 Denial-of-Wallet and credential concentration).</li>
+        <li>Dev.to (2026). <a href="https://dev.to/kamya_shah_e69d5dd78f831c/best-llm-gateways-in-2026-a-production-ready-comparison-34ak" target="_blank" rel="noopener noreferrer">Best LLM Gateways in 2026: A Production-Ready Comparison</a> (Maxim Bifrost vs. LiteLLM latency benchmarks).</li>
+        <li>OpenRouter (2026). <a href="https://openrouter.ai/blog/insights/openrouter-vs-litellm/" target="_blank" rel="noopener noreferrer">OpenRouter vs. LiteLLM</a> and API7.ai (2026), <a href="https://api7.ai/openrouter-vs-cloudflare-ai-gateway" target="_blank" rel="noopener noreferrer">OpenRouter vs. Cloudflare AI Gateway</a>.</li>
+        <li>TrueFoundry (2026). <a href="https://www.truefoundry.com/blog/portkey-pricing-guide" target="_blank" rel="noopener noreferrer">Understanding Portkey AI Gateway Pricing for 2026</a> (managed edge latency and enterprise tiers).</li>
+        <li>Macroscope (Nov 2026). <a href="https://macroscope.com/content/fastest-ai-code-review-tool" target="_blank" rel="noopener noreferrer">Fastest AI Code Review Tool</a>; Dev.to (May 2026), <a href="https://dev.to/_vjk/best-ai-code-reviewer-in-2026-we-ran-4-in-parallel-for-3-weeks-146-prs-679-findings-1c0f" target="_blank" rel="noopener noreferrer">Best AI Code Reviewer in 2026 (146 PRs)</a>; and GitHub (2026), <a href="https://learn.github.com/well-architected/scenarios/nist-ssdf-implementation" target="_blank" rel="noopener noreferrer">GitHub Well-Architected Code Scanning</a>.</li>
+      </ol>
+    </section>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIT License — RouteZero</title>
+  <meta name="description" content="MIT Open Source License for RouteZero by Arna Nandi." />
+  <meta property="og:title" content="RouteZero v0.5.0 — Cut LLM Bills by 56% Locally" />
+  <meta property="og:description" content="Complete step-by-step tutorial and live interactive web demo for RouteZero." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://arna07nandi.github.io/ROUTE-ZERO/license.html" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #060709;
+      --bg-surface: #0C0E13;
+      --bg-elevated: #12151D;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #F5F5F7;
+      --text-secondary: #98A0AE;
+      --text-muted: #646C7A;
+      --titanium: #E6DDD6;
+      --emerald: #10B981;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Fixed 3D WebGL Background Canvas */
+    #bg3d {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle dark radial vignette so text always has razor-sharp contrast */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 25%, rgba(6, 7, 9, 0.18) 0%, rgba(6, 7, 9, 0.78) 100%),
+        linear-gradient(180deg, rgba(6, 7, 9, 0.65) 0%, rgba(6, 7, 9, 0.22) 30%, rgba(6, 7, 9, 0.88) 100%);
+    }
+
+    .page-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Glass & Surface Cards */
+    .surface-card {
+      background: rgba(12, 14, 19, 0.78);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+    }
+    .surface-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .nav-glass {
+      background: rgba(8, 10, 14, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .btn-primary {
+      background: #F5F5F7;
+      color: #060709;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: #E6DDD6;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: #F5F5F7;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-emerald {
+      background: #10B981;
+      color: #04150E;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-emerald:hover {
+      background: #34D399;
+      transform: translateY(-1px);
+    }
+
+    .terminal-box {
+      background: #080A0F;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scroll progress bar */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, #E6DDD6 0%, #10B981 100%);
+      z-index: 60;
+      transition: width 0.08s linear;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #060709; }
+    ::-webkit-scrollbar-thumb { background: #1E232E; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2D3445; }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .tab-btn {
+      color: #98A0AE;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      color: #F5F5F7;
+      border-bottom-color: #10B981;
+    }
+
+    .stage-pill {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      color: #98A0AE;
+      transition: all 0.2s ease;
+    }
+    .stage-pill.active {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.09);
+      color: #F5F5F7;
+    }
+  </style>
+</head>
+<body>
+  <div id="scrollProgress"></div>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 rounded-xl bg-[#12161F] border border-emerald-500/30 px-4 py-3 text-sm text-[#F5F5F7] shadow-2xl">
+    <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Copied to clipboard</span>
+  </div>
+
+  <!-- AI Connection Modal -->
+  <div id="aiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="surface-card w-full max-w-lg rounded-2xl p-7 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-1">BYOK · Zero Server Storage</p>
+          <h3 class="text-xl font-semibold text-[#F5F5F7]">Connect Your AI Provider</h3>
+          <p class="text-sm text-[#98A0AE] mt-1">Keys stay strictly in browser session memory and call the provider API directly.</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-[#98A0AE] hover:text-white text-xl leading-none px-2 py-1" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="providerSelect" class="block text-xs font-medium text-[#98A0AE] mb-1.5">Provider Mode</label>
+          <select id="providerSelect" class="w-full rounded-xl bg-[#080A0F] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F7] focus:outline-none focus:border-emerald-400">
+            <option value="demo">Instant Demo Mode (Simulated CTO Diff · $0)</option>
+            <option value="gemini">Google Gemini API (gemini-2.5-flash · Direct)</option>
+            <option value="openai">OpenAI API (gpt-4o-mini · Direct)</option>
+          </select>
+        </div>
+
+        <div id="apiKeyWrap" class="hidden">
+          <label for="apiKeyInput" class="block text-xs font-medium text-[#98A0AE] mb-1.5">API Key (Session Memory Only)</label>
+          <input id="apiKeyInput" type="password" placeholder="Paste your provider API key..." class="w-full rounded-xl bg-[#080A0F] border border-white/15 px-3.5 py-2.5 text-sm font-mono text-[#F5F5F7] focus:outline-none focus:border-emerald-400" />
+          <p class="text-xs text-[#646C7A] mt-1.5">Never transmitted to RouteZero. Cleared automatically when you close this tab.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3">
+          <button id="cancelModalBtn" type="button" class="btn-secondary rounded-xl px-4 py-2 text-sm">Cancel</button>
+          <button id="saveProviderBtn" type="button" class="btn-primary rounded-xl px-5 py-2 text-sm">Save Connection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Layer -->
+  <div class="page-layer min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 px-4 sm:px-6 pt-4 pb-2">
+      <nav class="nav-glass max-w-6xl mx-auto rounded-2xl px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <button type="button" data-view="home" class="nav-route flex items-center gap-2.5 text-left focus:outline-none">
+          <span class="h-7 w-7 rounded-lg bg-[#F5F5F7] text-[#060709] font-mono font-bold text-xs flex items-center justify-center tracking-tight">RZ</span>
+          <span class="font-semibold tracking-tight text-[#F5F5F7] text-sm sm:text-base">RouteZero</span>
+          <span class="hidden sm:inline-block text-[11px] font-mono text-[#98A0AE] border border-white/10 rounded-full px-2 py-0.5">v0.5.0</span>
+        </button>
+
+        <div class="hidden md:flex items-center gap-7 text-sm text-[#98A0AE]">
+          <button type="button" data-scroll="tutorial" class="scroll-link hover:text-[#F5F5F7] transition-colors">Tutorial</button>
+          <button type="button" data-scroll="pipeline" class="scroll-link hover:text-[#F5F5F7] transition-colors">Pipeline</button>
+          <button type="button" data-scroll="cli-ref" class="scroll-link hover:text-[#F5F5F7] transition-colors">CLI</button>
+          <a href="https://arna07nandi.github.io/ROUTE-ZERO/paper.html" target="_blank" rel="noopener noreferrer" class="hover:text-[#F5F5F7] transition-colors">Paper</a>
+          <a href="https://github.com/Arna07Nandi/ROUTE-ZERO" target="_blank" rel="noopener noreferrer" class="hover:text-[#F5F5F7] transition-colors">GitHub</a>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="navDemoBtn" type="button" data-view="demo" class="nav-route btn-primary rounded-xl px-3.5 py-1.5 text-xs sm:text-sm">
+            Try Web Demo
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 1: FRONT PAGE — COMPLETE STEP-BY-STEP TUTORIAL              -->
+    <!-- ================================================================ -->
+    <main id="view-home" class="view-section flex-1">
+
+      <!-- HERO SECTION (Generous Spacing, Zero Clutter) -->
+      <section class="max-w-5xl mx-auto px-6 pt-24 pb-32 sm:pt-32 sm:pb-40 text-center">
+        <div class="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-1.5 text-xs font-mono text-[#98A0AE] mb-10">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span>100% Local · 0 Runtime Dependencies · MIT Open Source</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-tight leading-[1.06] text-[#F5F5F7] max-w-4xl mx-auto">
+          Cut LLM API bills by 56%<br />
+          <span class="text-[#E6DDD6]">before a token leaves localhost.</span>
+        </h1>
+
+        <p class="mt-8 text-base sm:text-xl text-[#98A0AE] max-w-2xl mx-auto leading-relaxed font-normal">
+          RouteZero is a single-binary-feel local proxy and sub-100ms AST code auditor. It scrubs secrets, blocks cache collisions, routes every prompt to the cheapest capable model, and writes zero-slop CTO fix prompts.
+        </p>
+
+        <div class="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button type="button" data-view="demo" class="nav-route btn-primary w-full sm:w-auto rounded-xl px-7 py-3.5 text-sm sm:text-base">
+            Try Live Web Demo &rarr;
+          </button>
+          <button type="button" data-scroll="tutorial" class="scroll-link btn-secondary w-full sm:w-auto rounded-xl px-7 py-3.5 text-sm sm:text-base">
+            Read 5-Step Tutorial
+          </button>
+        </div>
+
+        <!-- Clean Verified Telemetry Strip -->
+        <div class="mt-24 grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto text-left">
+          <div class="surface-card rounded-2xl p-6">
+            <p class="font-mono text-2xl sm:text-3xl font-semibold text-[#F5F5F7]">56.6%</p>
+            <p class="text-xs sm:text-sm text-[#98A0AE] mt-2 leading-relaxed">Pure zero-cache routing savings vs. frontier pinning on 1M-request benchmark.</p>
+          </div>
+          <div class="surface-card rounded-2xl p-6">
+            <p class="font-mono text-2xl sm:text-3xl font-semibold text-emerald-400">1.99 ms</p>
+            <p class="text-xs sm:text-sm text-[#98A0AE] mt-2 leading-relaxed">Live localhost HTTP p99 routing overhead with zero third-party packages.</p>
+          </div>
+          <div class="surface-card rounded-2xl p-6">
+            <p class="font-mono text-2xl sm:text-3xl font-semibold text-[#E6DDD6]">1,082,790</p>
+            <p class="text-xs sm:text-sm text-[#98A0AE] mt-2 leading-relaxed">Invoice ID, decimal, and negation cache collisions blocked by the Entity Guard.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPLETE 5-STEP TUTORIAL -->
+      <section id="tutorial" class="max-w-5xl mx-auto px-6 py-24 space-y-28">
+        <div class="text-center max-w-2xl mx-auto reveal">
+          <p class="text-xs font-mono uppercase tracking-[0.2em] text-emerald-400 mb-3">Step-by-Step Guide</p>
+          <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F5F7]">How RouteZero works in 5 steps.</h2>
+          <p class="text-[#98A0AE] mt-4 text-base sm:text-lg leading-relaxed">
+            No cloud account, no Docker requirement, no token markup. Go from zero to live cost-routed AI calls in under three minutes.
+          </p>
+        </div>
+
+        <!-- STEP 01 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start reveal">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="inline-flex items-center gap-2 font-mono text-xs text-emerald-400 border border-emerald-500/25 bg-emerald-500/10 rounded-full px-3 py-1">
+              STEP 01 · INSTALL &amp; VERIFY
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-[#F5F5F7] tracking-tight">Install with zero dependencies.</h3>
+            <p class="text-[#98A0AE] leading-relaxed">
+              RouteZero runs purely on the Python 3.9+ standard library. Clone the repository, install editable mode, and run <code class="text-[#E6DDD6]">routezero doctor</code> to verify your environment and API keys.
+            </p>
+            <ul class="space-y-2.5 text-sm text-[#98A0AE] pt-2">
+              <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Zero external pip packages (no supply-chain bloat)</li>
+              <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Works on macOS, Linux, and Windows PowerShell</li>
+              <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Reads standard <code class="text-[#F5F5F7]">OPENAI_API_KEY</code>, <code class="text-[#F5F5F7]">GEMINI_API_KEY</code>, <code class="text-[#F5F5F7]">ANTHROPIC_API_KEY</code></li>
+            </ul>
+          </div>
+          <div class="lg:col-span-7 terminal-box rounded-2xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+              <span class="text-xs font-mono text-[#98A0AE]">terminal — install &amp; doctor</span>
+              <button type="button" data-copy="git clone https://github.com/Arna07Nandi/ROUTE-ZERO.git&#10;cd ROUTE-ZERO&#10;pip install -e .&#10;routezero doctor" class="copy-btn text-xs font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Copy</button>
+            </div>
+            <pre class="p-5 text-xs sm:text-sm leading-relaxed overflow-x-auto text-[#E6DDD6]"><code><span class="text-[#646C7A]">$</span> git clone https://github.com/Arna07Nandi/ROUTE-ZERO.git
+<span class="text-[#646C7A]">$</span> cd ROUTE-ZERO &amp;&amp; pip install -e .
+<span class="text-[#646C7A]">$</span> routezero doctor
+
+<span class="text-[#98A0AE]">python    3.11.2
+git-hook  not installed
+OPENAI_API_KEY         </span><span class="text-emerald-400">set</span><span class="text-[#98A0AE]">
+GEMINI_API_KEY         </span><span class="text-emerald-400">set</span><span class="text-[#98A0AE]">
+ANTHROPIC_API_KEY      </span><span class="text-[#646C7A]">unset</span></code></pre>
+          </div>
+        </div>
+
+        <!-- STEP 02 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start reveal">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="inline-flex items-center gap-2 font-mono text-xs text-emerald-400 border border-emerald-500/25 bg-emerald-500/10 rounded-full px-3 py-1">
+              STEP 02 · 1-LINE SDK SWAP
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-[#F5F5F7] tracking-tight">Point any SDK to localhost:8088.</h3>
+            <p class="text-[#98A0AE] leading-relaxed">
+              Start the proxy with <code class="text-[#E6DDD6]">routezero start</code> and change a single <code class="text-[#E6DDD6]">base_url</code> line. RouteZero exposes an OpenAI-compatible <code class="text-[#F5F5F7]">/v1/chat/completions</code> endpoint with streaming SSE and automatic cross-provider translation.
+            </p>
+            <p class="text-sm text-[#98A0AE] leading-relaxed">
+              Need an explicit override? Prefix any prompt with <code class="text-[#E6DDD6]">!fast</code> (force Tier 1) or <code class="text-[#E6DDD6]">!max</code> (force Tier 4), or pass the <code class="text-[#E6DDD6]">X-RouteZero-Tier</code> header.
+            </p>
+          </div>
+          <div class="lg:col-span-7 terminal-box rounded-2xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 border-b border-white/10 bg-white/[0.02]">
+              <div class="flex items-center gap-5 text-xs font-mono">
+                <button type="button" data-sdk="openai" class="tab-btn active py-3">OpenAI Python</button>
+                <button type="button" data-sdk="curl" class="tab-btn py-3">cURL</button>
+                <button type="button" data-sdk="node" class="tab-btn py-3">Node / TypeScript</button>
+              </div>
+              <button id="copySdkBtn" type="button" class="text-xs font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Copy</button>
+            </div>
+            <pre id="sdkCodeBlock" class="p-5 text-xs sm:text-sm leading-relaxed overflow-x-auto text-[#E6DDD6]"></pre>
+          </div>
+        </div>
+
+        <!-- STEP 03 — INTERACTIVE 4-STAGE PIPELINE -->
+        <div id="pipeline" class="space-y-8 reveal">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono text-xs text-emerald-400 border border-emerald-500/25 bg-emerald-500/10 rounded-full px-3 py-1 mb-4">
+              STEP 03 · THE 4-STAGE LOCAL PIPELINE
+            </div>
+            <h3 class="text-2xl sm:text-4xl font-bold text-[#F5F5F7] tracking-tight">What happens inside that 1.99 ms?</h3>
+            <p class="text-[#98A0AE] mt-3 leading-relaxed">
+              Click any stage below to inspect the exact deterministic algorithm that protects your data and cuts API spend before a request ever touches the cloud.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button type="button" data-stage="0" class="stage-pill active rounded-xl p-4 text-left">
+              <p class="font-mono text-xs text-emerald-400">STAGE 01</p>
+              <p class="font-semibold text-sm text-[#F5F5F7] mt-1">Secret Scrubber</p>
+              <p class="text-xs text-[#98A0AE] mt-1">Zero-width + Luhn PII guard</p>
+            </button>
+            <button type="button" data-stage="1" class="stage-pill rounded-xl p-4 text-left">
+              <p class="font-mono text-xs text-emerald-400">STAGE 02</p>
+              <p class="font-semibold text-sm text-[#F5F5F7] mt-1">Entity-Guarded Cache</p>
+              <p class="text-xs text-[#98A0AE] mt-1">Zero invoice/negation leaks</p>
+            </button>
+            <button type="button" data-stage="2" class="stage-pill rounded-xl p-4 text-left">
+              <p class="font-mono text-xs text-emerald-400">STAGE 03</p>
+              <p class="font-semibold text-sm text-[#F5F5F7] mt-1">Complexity Router</p>
+              <p class="text-xs text-[#98A0AE] mt-1">4 tiers · 5-signal scoring</p>
+            </button>
+            <button type="button" data-stage="3" class="stage-pill rounded-xl p-4 text-left">
+              <p class="font-mono text-xs text-emerald-400">STAGE 04</p>
+              <p class="font-semibold text-sm text-[#F5F5F7] mt-1">Breaker &amp; Failover</p>
+              <p class="text-xs text-[#98A0AE] mt-1">Halts runaway agent loops</p>
+            </button>
+          </div>
+
+          <div id="stageDetailCard" class="surface-card rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- STEP 04 — SUB-100MS AST AUDITOR & CTO PROMPTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start reveal">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="inline-flex items-center gap-2 font-mono text-xs text-emerald-400 border border-emerald-500/25 bg-emerald-500/10 rounded-full px-3 py-1">
+              STEP 04 · AST AUDITOR &amp; CTO FIXER
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-[#F5F5F7] tracking-tight">Catch bugs in &lt;100ms. Fix them like a CTO.</h3>
+            <p class="text-[#98A0AE] leading-relaxed">
+              Run <code class="text-[#E6DDD6]">routezero audit .</code> locally or as a Git pre-commit hook. It parses Python AST and JS/TS files to flag hardcoded secrets, <code class="text-[#F5F5F7]">eval()</code>, SQL injection, and infinite LLM loops.
+            </p>
+            <p class="text-sm text-[#98A0AE] leading-relaxed">
+              Add <code class="text-[#E6DDD6]">--cto-prompt</code> to emit zero-slop, invariant-locked surgical prompts routed to Tier 1/2 instead of burning frontier tokens on boilerplate fixes.
+            </p>
+          </div>
+          <div class="lg:col-span-7 terminal-box rounded-2xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+              <span class="text-xs font-mono text-[#98A0AE]">terminal — audit &amp; cto-prompt</span>
+              <button type="button" data-copy="routezero audit src/ --cto-prompt" class="copy-btn text-xs font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Copy</button>
+            </div>
+            <pre class="p-5 text-xs sm:text-sm leading-relaxed overflow-x-auto text-[#E6DDD6]"><code><span class="text-[#646C7A]">$</span> routezero audit agent.py --cto-prompt
+
+<span class="text-emerald-400">=== [1/1] agent.py:14 (Tier 2 · gemini-3.8-flash · save ~82% vs frontier) ===</span>
+TARGET: agent.py:14 (COST · HIGH)
+DEFECT: Unbounded while True LLM loop
+EVIDENCE: while True: call_llm()
+REQUIRED_INVARIANT: Bound loop to MAX_STEPS = 5 with typed exception.
+CONSTRAINTS:
+- Output a minimal unified diff only. Zero preamble, zero apology.
+- Preserve existing public signatures and zero new external dependencies.</code></pre>
+          </div>
+        </div>
+
+        <!-- STEP 05 — SHADOW MODE & TELEMETRY -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start reveal">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="inline-flex items-center gap-2 font-mono text-xs text-emerald-400 border border-emerald-500/25 bg-emerald-500/10 rounded-full px-3 py-1">
+              STEP 05 · SHADOW MODE &amp; ROI PROOF
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-[#F5F5F7] tracking-tight">Prove exact savings before switching traffic.</h3>
+            <p class="text-[#98A0AE] leading-relaxed">
+              Unsure about routing production traffic on day one? Start with <code class="text-[#E6DDD6]">--shadow</code>. RouteZero keeps sending every call to your existing frontier model while recording what it <em>would</em> have saved in a local WAL-mode SQLite ledger.
+            </p>
+            <p class="text-sm text-[#98A0AE] leading-relaxed">
+              After 24 hours, run <code class="text-[#E6DDD6]">routezero stats</code> to inspect exact projected dollar savings per client before dropping <code class="text-[#E6DDD6]">--shadow</code>.
+            </p>
+          </div>
+          <div class="lg:col-span-7 terminal-box rounded-2xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+              <span class="text-xs font-mono text-[#98A0AE]">terminal — shadow mode &amp; stats</span>
+              <button type="button" data-copy="routezero start --shadow --profile quality&#10;routezero stats --days 7" class="copy-btn text-xs font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Copy</button>
+            </div>
+            <pre class="p-5 text-xs sm:text-sm leading-relaxed overflow-x-auto text-[#E6DDD6]"><code><span class="text-[#646C7A]">$</span> routezero start --shadow --profile quality
+<span class="text-[#98A0AE]">RouteZero proxy (SHADOW MODE) listening on http://127.0.0.1:8088</span>
+
+<span class="text-[#646C7A]">$</span> routezero stats --days 7
+<span class="text-[#98A0AE]">last 7d  reqs=14,820  spent=$118.4200  baseline=$274.1000  </span><span class="text-emerald-400">saved=$155.6800 (56.8%)</span>
+<span class="text-[#98A0AE]">  support-bot        8,410 reqs  saved=$92.1400
+  code-reviewer      6,410 reqs  saved=$63.5400</span></code></pre>
+          </div>
+        </div>
+
+        <!-- COMPLETE CLI COMMAND CHEAT SHEET -->
+        <div id="cli-ref" class="surface-card rounded-2xl p-6 sm:p-10 reveal">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <p class="text-xs font-mono uppercase tracking-[0.2em] text-emerald-400 mb-2">Verified CLI Reference</p>
+              <h3 class="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">Every command in RouteZero v0.5.0</h3>
+            </div>
+            <span class="text-xs font-mono text-[#98A0AE]">23/23 CI tests · 100/100 self-audit</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4">
+              <code class="text-[#E6DDD6] text-xs sm:text-sm">routezero start [--shadow] [--profile balanced]</code>
+              <p class="text-xs text-[#98A0AE] mt-1.5">Launch high-concurrency local OpenAI-compatible proxy (`request_queue_size=128`, SSE streaming, CORS).</p>
+            </div>
+            <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4">
+              <code class="text-[#E6DDD6] text-xs sm:text-sm">routezero audit [paths] [--fix] [--cto-prompt] [--sarif]</code>
+              <p class="text-xs text-[#98A0AE] mt-1.5">Sub-100ms AST security, cost, and bug audit with auto-fix, GitHub SARIF, and zero-slop CTO prompts.</p>
+            </div>
+            <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4">
+              <code class="text-[#E6DDD6] text-xs sm:text-sm">routezero route "prompt" [--profile eco|balanced|quality]</code>
+              <p class="text-xs text-[#98A0AE] mt-1.5">Dry-run the complexity router on any prompt (supports <code class="text-white">!fast</code> and <code class="text-white">!max</code> prefixes).</p>
+            </div>
+            <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4">
+              <code class="text-[#E6DDD6] text-xs sm:text-sm">routezero stats [--days 7] [--json]</code>
+              <p class="text-xs text-[#98A0AE] mt-1.5">Inspect persistent SQLite spend, cache hits, failovers, and per-client dollar savings.</p>
+            </div>
+            <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4">
+              <code class="text-[#E6DDD6] text-xs sm:text-sm">routezero hook install [--min-score 80]</code>
+              <p class="text-xs text-[#98A0AE] mt-1.5">Install a managed Git pre-commit hook that blocks commits below your target health score.</p>
+            </div>
+            <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4">
+              <code class="text-[#E6DDD6] text-xs sm:text-sm">routezero watch [paths] / doctor / models</code>
+              <p class="text-xs text-[#98A0AE] mt-1.5">Re-audit files on save, verify API keys &amp; hooks, or list live per-1M-token model rates.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- BIG CTA BANNER TO LAUNCH THE WEB DEMO -->
+        <div class="surface-card rounded-3xl p-8 sm:p-14 text-center reveal border-white/15">
+          <p class="text-xs font-mono uppercase tracking-[0.2em] text-emerald-400 mb-3">Interactive Sandbox</p>
+          <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F5F7] max-w-2xl mx-auto">
+            See it catch bugs &amp; route fixes live.
+          </h2>
+          <p class="text-[#98A0AE] mt-4 max-w-xl mx-auto text-base sm:text-lg leading-relaxed">
+            Try the interactive Web Demo in your browser right now—test the AST Auditor, connect Gemini or OpenAI for 1-click CTO fixes, and probe the Entity-Guarded Cache.
+          </p>
+          <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button type="button" data-view="demo" class="nav-route btn-emerald w-full sm:w-auto rounded-xl px-8 py-4 text-sm sm:text-base">
+              Launch Interactive Web Demo &rarr;
+            </button>
+            <a href="https://arna07nandi.github.io/ROUTE-ZERO/benchmark.html" target="_blank" rel="noopener noreferrer" class="btn-secondary w-full sm:w-auto rounded-xl px-7 py-4 text-sm sm:text-base">
+              Inspect 1M-Request Benchmark
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 2: INTERACTIVE WEB DEMO (CTO FIXER + CACHE/ROUTER SIM)      -->
+    <!-- ================================================================ -->
+    <section id="view-demo" class="view-section flex-1 max-w-6xl w-full mx-auto px-6 pt-10 pb-24">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-white/10">
+        <div>
+          <button type="button" data-view="home" class="nav-route text-xs font-mono text-[#98A0AE] hover:text-white mb-2 inline-block">&larr; Back to Step-by-Step Tutorial</button>
+          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F5F7]">Interactive Web Demo</h1>
+          <p class="text-sm text-[#98A0AE] mt-1">Audit code locally, generate zero-slop CTO fix prompts, fire directly to your connected AI, and test cache collision guards.</p>
+        </div>
+        <button id="openAiModalBtn" type="button" class="btn-secondary rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2.5 self-start sm:self-center">
+          <span id="aiDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span id="aiStatusLabel">AI: Demo Mode</span>
+          <span class="text-[#646C7A]">&#9881;</span>
+        </button>
+      </div>
+
+      <!-- PART A: AST AUDITOR + CONNECTED AI CTO FIX WORKBENCH -->
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Code Editor -->
+        <div class="lg:col-span-6 surface-card rounded-2xl p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="text-xs font-mono uppercase tracking-wider text-[#98A0AE]">1. Source Code Input</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset="loop" class="preset-btn text-xs font-mono px-2.5 py-1 rounded-lg bg-white/10 text-white">Runaway Loop</button>
+              <button type="button" data-preset="secret" class="preset-btn text-xs font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] text-[#98A0AE] hover:text-white">Hardcoded Key + Eval</button>
+              <button type="button" data-preset="sqli" class="preset-btn text-xs font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] text-[#98A0AE] hover:text-white">SQL Injection</button>
+            </div>
+          </div>
+          <textarea id="codeInput" rows="12" spellcheck="false" class="w-full flex-1 rounded-xl bg-[#080A0F] border border-white/10 p-4 font-mono text-xs sm:text-sm text-[#E6DDD6] leading-relaxed focus:outline-none focus:border-emerald-400 resize-y"></textarea>
+          <div class="mt-4 flex items-center justify-between gap-3">
+            <span id="auditSummaryText" class="text-xs font-mono text-[#98A0AE]">Ready to audit</span>
+            <button id="runAuditBtn" type="button" class="btn-primary rounded-xl px-5 py-2.5 text-xs sm:text-sm">Run Sub-100ms Audit</button>
+          </div>
+        </div>
+
+        <!-- Right: Findings + 1-Click Connected AI Fix -->
+        <div class="lg:col-span-6 surface-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono uppercase tracking-wider text-[#98A0AE]">2. Findings &amp; CTO Fixer</span>
+            <span id="healthBadge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Score: —</span>
+          </div>
+          <div id="findingsList" class="space-y-3 flex-1 overflow-y-auto max-h-[360px] pr-1"></div>
+        </div>
+      </div>
+
+      <!-- AI Output Panel -->
+      <div id="ctoOutputPanel" class="mt-6 surface-card rounded-2xl p-6 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-white/10">
+          <div>
+            <p class="text-xs font-mono uppercase tracking-wider text-emerald-400" id="ctoRouteBadge">Tier 2 · gemini-3.8-flash · Save ~82% vs Frontier</p>
+            <h3 class="text-lg font-semibold text-[#F5F5F7] mt-0.5" id="ctoOutputTitle">CTO Surgical Fix Output</h3>
+          </div>
+          <button id="copyCtoOutputBtn" type="button" class="btn-secondary rounded-lg px-3.5 py-1.5 text-xs font-mono">Copy Output</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div>
+            <p class="text-xs font-mono text-[#98A0AE] mb-2">Zero-Slop CTO Prompt Sent</p>
+            <pre id="ctoPromptPre" class="terminal-box rounded-xl p-4 text-xs text-[#E6DDD6] overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+          </div>
+          <div>
+            <p class="text-xs font-mono text-[#98A0AE] mb-2">Connected AI Response (Minimal Unified Diff)</p>
+            <pre id="ctoDiffPre" class="terminal-box rounded-xl p-4 text-xs text-emerald-300 overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: LIVE ROUTER & ENTITY-GUARDED CACHE SIMULATOR -->
+      <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Complexity Router Simulator -->
+        <div class="lg:col-span-6 surface-card rounded-2xl p-6">
+          <p class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">Live Complexity Router</p>
+          <h3 class="text-xl font-semibold text-[#F5F5F7] mb-4">Test Prompt Tier &amp; Cost Savings</h3>
+          <div class="flex gap-2 mb-3">
+            <select id="profileSelect" class="rounded-xl bg-[#080A0F] border border-white/15 px-3 py-2 text-xs font-mono text-[#F5F5F7]">
+              <option value="balanced">Profile: balanced</option>
+              <option value="quality">Profile: quality</option>
+              <option value="eco">Profile: eco</option>
+            </select>
+            <button id="routeTestBtn" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs">Route Prompt</button>
+          </div>
+          <input id="routePromptInput" type="text" value="Classify this customer email into billing, tech, or sales" class="w-full rounded-xl bg-[#080A0F] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F7] focus:outline-none focus:border-emerald-400" />
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" data-sample="Classify this customer email into billing, tech, or sales" class="sample-route-btn text-[11px] font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Simple Triage (T1)</button>
+            <button type="button" data-sample="Refactor this async Python queue worker to prevent deadlocks and add retry backoff" class="sample-route-btn text-[11px] font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Code Refactor (T2/T3)</button>
+            <button type="button" data-sample="!max Formally prove linearizability of this lock-free ring buffer" class="sample-route-btn text-[11px] font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">!max Override (T4)</button>
+          </div>
+          <div id="routeResultBox" class="mt-5 rounded-xl bg-[#080A0F] border border-white/10 p-4 font-mono text-xs space-y-1.5"></div>
+        </div>
+
+        <!-- Entity-Guarded Cache Simulator -->
+        <div class="lg:col-span-6 surface-card rounded-2xl p-6">
+          <p class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">Entity-Guarded Semantic Cache</p>
+          <h3 class="text-xl font-semibold text-[#F5F5F7] mb-4">Try to Break the Collision Guard</h3>
+          <div class="space-y-3">
+            <div>
+              <label for="cacheA" class="block text-[11px] font-mono text-[#98A0AE] mb-1">Cached Prompt (Original)</label>
+              <input id="cacheA" type="text" value="Approve refund for invoice #1042 immediately" class="w-full rounded-xl bg-[#080A0F] border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-[#F5F5F7]" />
+            </div>
+            <div>
+              <label for="cacheB" class="block text-[11px] font-mono text-[#98A0AE] mb-1">Incoming Prompt (Test Query)</label>
+              <input id="cacheB" type="text" value="Approve refund for invoice #1043 immediately" class="w-full rounded-xl bg-[#080A0F] border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-[#F5F5F7]" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-pair="invoice" class="cache-pair-btn text-[11px] font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Invoice #1042 vs #1043</button>
+              <button type="button" data-pair="negation" class="cache-pair-btn text-[11px] font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Approve vs Do NOT Approve</button>
+              <button type="button" data-pair="safe" class="cache-pair-btn text-[11px] font-mono text-[#98A0AE] hover:text-white border border-white/10 rounded-lg px-2.5 py-1">Safe Paraphrase (HIT)</button>
+            </div>
+            <div id="cacheResultBox" class="rounded-xl bg-[#080A0F] border border-white/10 p-4 font-mono text-xs leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 3: PRIVACY POLICY                                           -->
+    <!-- ================================================================ -->
+    <section id="view-privacy" class="view-section flex-1 max-w-3xl w-full mx-auto px-6 pt-12 pb-24">
+      <button type="button" data-view="home" class="nav-route text-xs font-mono text-[#98A0AE] hover:text-white mb-6 inline-block">&larr; Back to Home</button>
+      <div class="surface-card rounded-2xl p-8 sm:p-10 space-y-6">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">Legal · Last Updated December 2026</p>
+          <h1 class="text-3xl font-bold text-[#F5F5F7]">Privacy Policy</h1>
+        </div>
+        <p class="text-sm text-[#98A0AE] leading-relaxed">
+          RouteZero is engineered from the ground up as a <strong class="text-[#F5F5F7]">100% local-first</strong> developer tool. We do not operate a SaaS proxy, we do not collect analytics, and we do not log your prompts, source code, or API keys.
+        </p>
+        <div class="space-y-4 text-sm text-[#98A0AE] leading-relaxed">
+          <div>
+            <h2 class="text-base font-semibold text-[#F5F5F7] mb-1">1. Local CLI &amp; Proxy Execution</h2>
+            <p>When you run <code class="text-[#E6DDD6]">routezero start</code> or <code class="text-[#E6DDD6]">routezero audit</code>, all routing decisions, secret redactions, semantic caching, and SQLite telemetry writes occur strictly on your own machine (<code class="text-[#E6DDD6]">~/.routezero/telemetry.db</code>). No telemetry leaves your device unless you explicitly configure your own Slack/Discord webhook via <code class="text-[#E6DDD6]">ROUTEZERO_WEBHOOK_URL</code>.</p>
+          </div>
+          <div>
+            <h2 class="text-base font-semibold text-[#F5F5F7] mb-1">2. Web Demo &amp; BYOK API Keys</h2>
+            <p>In the browser Web Demo, Demo Mode runs 100% client-side in JavaScript. If you choose to connect your own Google Gemini or OpenAI API key, your key is kept strictly in browser memory for the active session, is never written to cookies or external RouteZero servers, and is sent directly from your browser to the provider's official HTTPS API endpoint.</p>
+          </div>
+          <div>
+            <h2 class="text-base font-semibold text-[#F5F5F7] mb-1">3. Zero Tracking Cookies</h2>
+            <p>This static documentation site is hosted on GitHub Pages and sets zero advertising, tracking, or third-party analytics cookies.</p>
+          </div>
+          <div>
+            <h2 class="text-base font-semibold text-[#F5F5F7] mb-1">4. Contact</h2>
+            <p>For security disclosures or privacy questions, open an issue on the <a href="https://github.com/Arna07Nandi/ROUTE-ZERO/issues" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">RouteZero GitHub repository</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 4: MIT LICENSE                                              -->
+    <!-- ================================================================ -->
+    <section id="view-license" class="view-section active flex-1 max-w-3xl w-full mx-auto px-6 pt-12 pb-24">
+      <button type="button" data-view="home" class="nav-route text-xs font-mono text-[#98A0AE] hover:text-white mb-6 inline-block">&larr; Back to Home</button>
+      <div class="surface-card rounded-2xl p-8 sm:p-10 space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">Open Source</p>
+            <h1 class="text-3xl font-bold text-[#F5F5F7]">MIT License</h1>
+          </div>
+          <span class="text-xs font-mono border border-white/15 rounded-full px-3 py-1 text-[#E6DDD6]">SPDX: MIT</span>
+        </div>
+        <pre class="terminal-box rounded-xl p-5 text-xs sm:text-sm text-[#E6DDD6] whitespace-pre-wrap leading-relaxed">MIT License
+
+Copyright (c) 2026 Arna Nandi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 5: SITEMAP                                                  -->
+    <!-- ================================================================ -->
+    <section id="view-sitemap" class="view-section flex-1 max-w-3xl w-full mx-auto px-6 pt-12 pb-24">
+      <button type="button" data-view="home" class="nav-route text-xs font-mono text-[#98A0AE] hover:text-white mb-6 inline-block">&larr; Back to Home</button>
+      <div class="surface-card rounded-2xl p-8 sm:p-10 space-y-6">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">Navigation &amp; Indexing</p>
+          <h1 class="text-3xl font-bold text-[#F5F5F7]">Sitemap</h1>
+          <p class="text-sm text-[#98A0AE] mt-2">All production routes hosted at <code class="text-[#E6DDD6]">https://arna07nandi.github.io/ROUTE-ZERO/</code>.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4 space-y-2">
+            <p class="font-mono text-xs text-emerald-400">CORE PAGES</p>
+            <button type="button" data-view="home" class="nav-route block text-[#F5F5F7] hover:text-emerald-400">Home &amp; 5-Step Tutorial (/)</button>
+            <button type="button" data-view="demo" class="nav-route block text-[#F5F5F7] hover:text-emerald-400">Interactive Web Demo (/demo.html)</button>
+            <a href="https://arna07nandi.github.io/ROUTE-ZERO/paper.html" target="_blank" rel="noopener noreferrer" class="block text-[#F5F5F7] hover:text-emerald-400">Technical Architecture Paper (/paper.html)</a>
+            <a href="https://arna07nandi.github.io/ROUTE-ZERO/benchmark.html" target="_blank" rel="noopener noreferrer" class="block text-[#F5F5F7] hover:text-emerald-400">1M-Request Benchmark Report (/benchmark.html)</a>
+          </div>
+          <div class="rounded-xl bg-[#080A0F] border border-white/10 p-4 space-y-2">
+            <p class="font-mono text-xs text-emerald-400">LEGAL &amp; MACHINE FILES</p>
+            <button type="button" data-view="privacy" class="nav-route block text-[#F5F5F7] hover:text-emerald-400">Privacy Policy (/privacy.html)</button>
+            <button type="button" data-view="license" class="nav-route block text-[#F5F5F7] hover:text-emerald-400">MIT License (/license.html)</button>
+            <a href="https://arna07nandi.github.io/ROUTE-ZERO/sitemap.xml" target="_blank" rel="noopener noreferrer" class="block text-[#F5F5F7] hover:text-emerald-400">XML Sitemap (/sitemap.xml)</a>
+            <a href="https://arna07nandi.github.io/ROUTE-ZERO/robots.txt" target="_blank" rel="noopener noreferrer" class="block text-[#F5F5F7] hover:text-emerald-400">Robots Policy (/robots.txt)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTION FOOTER -->
+    <footer class="border-t border-white/10 bg-[#060709]/90 backdrop-blur-md mt-auto">
+      <div class="max-w-6xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10 text-sm">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="h-6 w-6 rounded-md bg-[#F5F5F7] text-[#060709] font-mono font-bold text-[11px] flex items-center justify-center">RZ</span>
+            <span class="font-semibold text-[#F5F5F7]">RouteZero</span>
+          </div>
+          <p class="text-xs text-[#98A0AE] leading-relaxed">
+            Zero-dependency local LLM router, collision-guarded semantic cache, and sub-100ms AST code auditor.
+          </p>
+        </div>
+        <div class="space-y-2.5">
+          <p class="text-xs font-mono uppercase tracking-wider text-[#646C7A]">Product</p>
+          <button type="button" data-view="home" class="nav-route block text-xs text-[#98A0AE] hover:text-white">5-Step Tutorial</button>
+          <button type="button" data-view="demo" class="nav-route block text-xs text-[#98A0AE] hover:text-white">Interactive Web Demo</button>
+          <button type="button" data-scroll="cli-ref" class="scroll-link block text-xs text-[#98A0AE] hover:text-white">CLI Reference</button>
+        </div>
+        <div class="space-y-2.5">
+          <p class="text-xs font-mono uppercase tracking-wider text-[#646C7A]">Research &amp; Code</p>
+          <a href="https://arna07nandi.github.io/ROUTE-ZERO/paper.html" target="_blank" rel="noopener noreferrer" class="block text-xs text-[#98A0AE] hover:text-white">Architecture Paper</a>
+          <a href="https://arna07nandi.github.io/ROUTE-ZERO/benchmark.html" target="_blank" rel="noopener noreferrer" class="block text-xs text-[#98A0AE] hover:text-white">1M-Request Benchmark</a>
+          <a href="https://github.com/Arna07Nandi/ROUTE-ZERO" target="_blank" rel="noopener noreferrer" class="block text-xs text-[#98A0AE] hover:text-white">GitHub Repository</a>
+        </div>
+        <div class="space-y-2.5">
+          <p class="text-xs font-mono uppercase tracking-wider text-[#646C7A]">Legal &amp; Site</p>
+          <button type="button" data-view="privacy" class="nav-route block text-xs text-[#98A0AE] hover:text-white">Privacy Policy</button>
+          <button type="button" data-view="license" class="nav-route block text-xs text-[#98A0AE] hover:text-white">MIT License</button>
+          <button type="button" data-view="sitemap" class="nav-route block text-xs text-[#98A0AE] hover:text-white">Sitemap</button>
+        </div>
+      </div>
+      <div class="border-t border-white/[0.06] py-5 px-6 text-center text-xs text-[#646C7A]">
+        &copy; 2026 Arna Nandi · RouteZero v0.5.0 · Released under the MIT License.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // 1. SMOOTH SCROLL-CHOREOGRAPHED 3D OPTICAL WAVE (ZERO PURPLE / ZERO HEXAGON)
+      // ================================================================
+      function initThreeBackground() {
+        const canvas = document.getElementById('bg3d');
+        if (!canvas || typeof THREE === 'undefined') return;
+
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        } catch (e) {
+          return;
+        }
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 3.2, 8.5);
+        camera.lookAt(0, 0, 0);
+
+        // Sleek high-resolution parametric undulating data-routing mesh (brushed silver/titanium)
+        const cols = 72;
+        const rows = 44;
+        const planeGeo = new THREE.PlaneGeometry(24, 15, cols, rows);
+        planeGeo.rotateX(-Math.PI / 2);
+
+        const basePos = Float32Array.from(planeGeo.attributes.position.array);
+        const wireMat = new THREE.MeshBasicMaterial({
+          color: 0x9aa4b5,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.14
+        });
+        const waveMesh = new THREE.Mesh(planeGeo, wireMat);
+        waveMesh.position.y = -1.2;
+        scene.add(waveMesh);
+
+        // Luminous emerald & titanium routing packet points gliding over the wave
+        const particleCount = 180;
+        const pPositions = new Float32Array(particleCount * 3);
+        const pColors = new Float32Array(particleCount * 3);
+        const pSpeeds = new Float32Array(particleCount);
+        const cEmerald = new THREE.Color(0x10b981);
+        const cTitanium = new THREE.Color(0xe6ddd6);
+
+        for (let i = 0; i < particleCount; i++) {
+          pPositions[i * 3] = (Math.random() - 0.5) * 22;
+          pPositions[i * 3 + 1] = 0;
+          pPositions[i * 3 + 2] = (Math.random() - 0.5) * 14;
+          pSpeeds[i] = 0.012 + Math.random() * 0.022;
+          const col = i % 3 === 0 ? cEmerald : cTitanium;
+          pColors[i * 3] = col.r;
+          pColors[i * 3 + 1] = col.g;
+          pColors[i * 3 + 2] = col.b;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+        pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+        const pMat = new THREE.PointsMaterial({
+          size: 0.085,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.78
+        });
+        const packets = new THREE.Points(pGeo, pMat);
+        packets.position.y = -1.05;
+        scene.add(packets);
+
+        let targetScroll = 0;
+        let currentScroll = 0;
+        let mouseX = 0;
+        let mouseY = 0;
+
+        window.addEventListener('scroll', function () {
+          const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          targetScroll = Math.min(1, Math.max(0, window.scrollY / docH));
+          const bar = document.getElementById('scrollProgress');
+          if (bar) bar.style.width = (targetScroll * 100).toFixed(1) + '%';
+        }, { passive: true });
+
+        window.addEventListener('mousemove', function (ev) {
+          mouseX = (ev.clientX / window.innerWidth - 0.5) * 2;
+          mouseY = (ev.clientY / window.innerHeight - 0.5) * 2;
+        }, { passive: true });
+
+        window.addEventListener('resize', function () {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+          currentScroll += (targetScroll - currentScroll) * 0.055;
+
+          // Undulate wave vertices smoothly; amplitude tightens into structured lanes as you scroll
+          const posAttr = planeGeo.attributes.position;
+          const arr = posAttr.array;
+          const amp = 0.65 - currentScroll * 0.25;
+          for (let i = 0; i < arr.length; i += 3) {
+            const bx = basePos[i];
+            const bz = basePos[i + 2];
+            const wave1 = Math.sin(bx * 0.42 + t * 0.65) * Math.cos(bz * 0.48 + t * 0.45);
+            const wave2 = Math.sin((bx + bz) * 0.28 - t * 0.35) * 0.45;
+            arr[i + 1] = (wave1 + wave2) * amp;
+          }
+          posAttr.needsUpdate = true;
+
+          // Flow packets across the routing surface
+          const pArr = pGeo.attributes.position.array;
+          for (let i = 0; i < particleCount; i++) {
+            let px = pArr[i * 3] + pSpeeds[i];
+            if (px > 11) px = -11;
+            const pz = pArr[i * 3 + 2];
+            pArr[i * 3] = px;
+            pArr[i * 3 + 1] = (Math.sin(px * 0.42 + t * 0.65) * Math.cos(pz * 0.48 + t * 0.45) + 0.15) * amp;
+          }
+          pGeo.attributes.position.needsUpdate = true;
+
+          // Scroll-choreographed camera path:
+          // Hero (0.0) -> low cinematic horizon; Mid (0.5) -> elevated architectural overview; Bottom (1.0) -> calm lateral glide
+          const camY = 3.1 + Math.sin(currentScroll * Math.PI) * 3.4 - mouseY * 0.35;
+          const camZ = 8.4 - currentScroll * 2.2;
+          const camX = Math.sin(currentScroll * Math.PI * 1.35) * 2.2 + mouseX * 0.55;
+          camera.position.set(camX, camY, camZ);
+          camera.lookAt(0, -0.6, 0);
+
+          waveMesh.rotation.y = currentScroll * 0.35;
+          packets.rotation.y = currentScroll * 0.35;
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      }
+
+      // ================================================================
+      // 2. VIEW SWITCHER (HOME / DEMO / PRIVACY / LICENSE / SITEMAP)
+      // ================================================================
+      function switchView(viewName) {
+        const views = document.querySelectorAll('.view-section');
+        views.forEach(function (v) {
+          v.classList.toggle('active', v.id === 'view-' + viewName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(checkReveals, 80);
+      }
+
+      document.querySelectorAll('.nav-route').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-view');
+          if (target) switchView(target);
+        });
+      });
+
+      document.querySelectorAll('.scroll-link').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-scroll');
+          const homeView = document.getElementById('view-home');
+          if (homeView && !homeView.classList.contains('active')) {
+            switchView('home');
+            setTimeout(function () {
+              const el = document.getElementById(targetId);
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 120);
+          } else {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+
+      // ================================================================
+      // 3. TOAST & COPY HELPER
+      // ================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        const txt = document.getElementById('toastText');
+        if (!t || !txt) return;
+        txt.textContent = msg;
+        t.classList.remove('hidden');
+        t.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          t.classList.add('hidden');
+          t.classList.remove('flex');
+        }, 2200);
+      }
+
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(label || 'Copied to clipboard');
+          }).catch(function () {
+            fallbackCopy(text, label);
+          });
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast(label || 'Copied to clipboard');
+      }
+
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          copyText(btn.getAttribute('data-copy') || '', 'Command copied');
+        });
+      });
+
+      // ================================================================
+      // 4. STEP 02 SDK TABS
+      // ================================================================
+      const SDK_SNIPPETS = {
+        openai: `from openai import OpenAI
+
+# 1-line change: point base_url to local RouteZero
+client = OpenAI(
+    base_url="http://127.0.0.1:8088/v1",
+    api_key="rz-local"
+)
+
+resp = client.chat.completions.create(
+    model="gpt-6.1-sol",
+    messages=[{"role": "user", "content": "Classify ticket #4021"}]
+)
+print(resp.choices[0].message.content)`,
+        curl: `curl http://127.0.0.1:8088/v1/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -H "X-RouteZero-Client: billing-worker" \\
+  -d '{
+    "model": "gpt-6.1-sol",
+    "messages": [{"role": "user", "content": "Summarize invoice #1042"}]
+  }'`,
+        node: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "http://127.0.0.1:8088/v1",
+  apiKey: process.env.OPENAI_API_KEY
+});
+
+const res = await client.chat.completions.create({
+  model: "gpt-6.1-sol",
+  messages: [{ role: "user", content: "!fast Extract JSON from receipt" }]
+});`
+      };
+
+      let activeSdk = 'openai';
+      function renderSdkTab(key) {
+        activeSdk = key;
+        const block = document.getElementById('sdkCodeBlock');
+        if (block) block.textContent = SDK_SNIPPETS[key];
+        document.querySelectorAll('[data-sdk]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-sdk') === key);
+        });
+      }
+      document.querySelectorAll('[data-sdk]').forEach(function (b) {
+        b.addEventListener('click', function () { renderSdkTab(b.getAttribute('data-sdk')); });
+      });
+      const copySdkBtn = document.getElementById('copySdkBtn');
+      if (copySdkBtn) {
+        copySdkBtn.addEventListener('click', function () {
+          copyText(SDK_SNIPPETS[activeSdk], 'SDK snippet copied');
+        });
+      }
+      renderSdkTab('openai');
+
+      // ================================================================
+      // 5. STEP 03 INTERACTIVE 4-STAGE PIPELINE
+      // ================================================================
+      const PIPELINE_STAGES = [
+        {
+          badge: 'STAGE 01 · PRE-CLOUD SCRUBBER',
+          title: 'Zero-Width & Luhn Secret Redaction',
+          desc: 'Before any prompt leaves localhost, RouteZero strips invisible zero-width Unicode obfuscation and redacts OpenAI/Anthropic/AWS keys, private keys, emails, and Luhn-validated credit cards (while leaving non-Luhn order IDs untouched).',
+          metrics: ['0 external regex engines', 'Luhn checksum verified', 'Zero-width bypass resistant'],
+          example: 'IN:  "Charge card 4532-0151-1283-0366 using sk-proj-9aB2..."\nOUT: "Charge card [REDACTED_CARD] using [REDACTED_API_KEY]"'
+        },
+        {
+          badge: 'STAGE 02 · COLLISION-GUARDED CACHE',
+          title: 'Entity & Negation-Locked Semantic Cache',
+          desc: 'Naive vector caches famously return Invoice #1042 answers for Invoice #1043 or flip "Approve" to "Do NOT approve". RouteZero extracts an entity fingerprint (IDs, numbers, decimals, negation polarity) and requires an exact entity match before serving a semantic hit.',
+          metrics: ['1,082,790 collisions blocked', 'Tenant-isolated namespaces', '0.18 ms lookup time'],
+          example: 'CACHED:   "Approve refund for invoice #1042"\nQUERY:    "Approve refund for invoice #1043"\nDECISION: MISS (Entity Guard blocked #1042 != #1043)'
+        },
+        {
+          badge: 'STAGE 03 · COMPLEXITY ROUTER',
+          title: '5-Feature Deterministic 4-Tier Routing',
+          desc: 'Scores prompt complexity across token length, code/AST density, reasoning markers, tool schemas, and multi-step depth. Simple triage routes to Tier 1 ($0.10/1M); deep architecture & proofs escalate to Tier 3/4 with sticky escalation.',
+          metrics: ['56.6% zero-cache savings', '!fast / !max overrides', 'quality / balanced / eco profiles'],
+          example: 'PROMPT: "Classify support ticket: billing"\nSCORE:  0.08 -> Tier 1 (gemini-2.5-flash-lite)\nSAVED:  95.0% vs gpt-6.1-sol ($0.00014 vs $0.00352)'
+        },
+        {
+          badge: 'STAGE 04 · CIRCUIT BREAKER & FAILOVER',
+          title: 'Sliding-Window Loop Guard & Auto-Failover',
+          desc: 'Stops runaway agent retry loops before they burn $500 overnight using per-client repeat and spend/minute caps. If a provider returns 429/5xx, RouteZero automatically fails over to the next healthy peer in the same tier.',
+          metrics: ['Sliding-window repeat cap', 'Per-minute USD budget ceiling', 'Automatic 429/5xx peer failover'],
+          example: 'EVENT:  Agent repeated identical prompt 12x in 18s\nACTION: HTTP 429 Circuit Breaker Tripped (Spend Halted)\nALERT:  Optional Slack/Discord webhook fired'
+        }
+      ];
+
+      function renderStage(idx) {
+        const s = PIPELINE_STAGES[idx] || PIPELINE_STAGES[0];
+        const card = document.getElementById('stageDetailCard');
+        if (!card) return;
+        document.querySelectorAll('.stage-pill').forEach(function (btn) {
+          btn.classList.toggle('active', Number(btn.getAttribute('data-stage')) === idx);
+        });
+        card.innerHTML =
+          '<div class="lg:col-span-6 space-y-4">' +
+            '<p class="text-xs font-mono text-emerald-400">' + s.badge + '</p>' +
+            '<h4 class="text-2xl font-bold text-[#F5F5F7]">' + s.title + '</h4>' +
+            '<p class="text-sm text-[#98A0AE] leading-relaxed">' + s.desc + '</p>' +
+            '<div class="flex flex-wrap gap-2 pt-1">' +
+              s.metrics.map(function (m) {
+                return '<span class="text-xs font-mono text-[#E6DDD6] bg-white/[0.04] border border-white/10 rounded-lg px-2.5 py-1">' + m + '</span>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="lg:col-span-6">' +
+            '<pre class="terminal-box rounded-xl p-5 text-xs sm:text-sm text-[#E6DDD6] overflow-x-auto whitespace-pre-wrap leading-relaxed">' + s.example + '</pre>' +
+          '</div>';
+      }
+
+      document.querySelectorAll('.stage-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          renderStage(Number(btn.getAttribute('data-stage')));
+        });
+      });
+      renderStage(0);
+
+      // ================================================================
+      // 6. WEB DEMO: AI CONNECTION + AST AUDITOR + CTO FIXER
+      // ================================================================
+      const aiState = { provider: 'demo', apiKey: '' };
+
+      const aiModal = document.getElementById('aiModal');
+      const providerSelect = document.getElementById('providerSelect');
+      const apiKeyWrap = document.getElementById('apiKeyWrap');
+      const apiKeyInput = document.getElementById('apiKeyInput');
+
+      function updateAiUi() {
+        const lbl = document.getElementById('aiStatusLabel');
+        if (!lbl) return;
+        if (aiState.provider === 'demo') lbl.textContent = 'AI: Demo Mode';
+        else if (aiState.provider === 'gemini') lbl.textContent = 'AI: Gemini Connected';
+        else lbl.textContent = 'AI: OpenAI Connected';
+      }
+
+      document.getElementById('openAiModalBtn').addEventListener('click', function () {
+        providerSelect.value = aiState.provider;
+        apiKeyWrap.classList.toggle('hidden', aiState.provider === 'demo');
+        aiModal.classList.remove('hidden');
+        aiModal.classList.add('flex');
+      });
+
+      function closeModal() {
+        aiModal.classList.add('hidden');
+        aiModal.classList.remove('flex');
+      }
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+      providerSelect.addEventListener('change', function () {
+        apiKeyWrap.classList.toggle('hidden', providerSelect.value === 'demo');
+      });
+      document.getElementById('saveProviderBtn').addEventListener('click', function () {
+        const p = providerSelect.value;
+        const k = apiKeyInput.value.trim();
+        if (p !== 'demo' && !k) {
+          showToast('Please enter an API key or switch to Demo Mode');
+          return;
+        }
+        aiState.provider = p;
+        aiState.apiKey = p === 'demo' ? '' : k;
+        updateAiUi();
+        closeModal();
+        showToast(p === 'demo' ? 'Switched to Instant Demo Mode' : 'Connected ' + p.toUpperCase() + ' (session memory only)');
+      });
+
+      const PRESETS = {
+        loop: `# agent_worker.py
+def run_agent(task_prompt):
+    while True:
+        reply = call_llm(model="gpt-6.1-sol", prompt=task_prompt)
+        if "DONE" in reply:
+            return reply`,
+        secret: `# billing_handler.py
+OPENAI_KEY = "sk-proj-9aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1u"
+
+def compute_discount(expr):
+    print("Evaluating:", expr)
+    return eval(expr)`,
+        sqli: `# user_repo.py
+def get_user(cursor, email):
+    query = f"SELECT * FROM users WHERE email = '{email}'"
+    cursor.execute(query)
+    return cursor.fetchone()`
+      };
+
+      function auditSourceCode(code) {
+        const lines = code.split('\n');
+        const findings = [];
+        lines.forEach(function (ln, idx) {
+          const lineNo = idx + 1;
+          if (/while\s+True\s*:/.test(ln)) {
+            findings.push({
+              category: 'COST', severity: 'HIGH', line: lineNo,
+              title: 'Unbounded while True LLM retry loop',
+              snippet: ln.trim(),
+              invariant: 'Bound loop to MAX_STEPS = 5 and raise RuntimeError on exhaustion.',
+              tier: 2, model: 'gemini-3.8-flash', savings: 82,
+              demoDiff: '--- a/agent_worker.py\n+++ b/agent_worker.py\n@@ -1,6 +1,8 @@\n+MAX_STEPS = 5\n+\n def run_agent(task_prompt):\n-    while True:\n+    for _ in range(MAX_STEPS):\n         reply = call_llm(model="gpt-6.1-sol", prompt=task_prompt)\n         if "DONE" in reply:\n             return reply\n+    raise RuntimeError(f"Agent exceeded MAX_STEPS={MAX_STEPS}")'
+            });
+          }
+          if (/sk-(?:proj-)?[A-Za-z0-9]{16,}/.test(ln)) {
+            findings.push({
+              category: 'SECURITY', severity: 'CRITICAL', line: lineNo,
+              title: 'Hardcoded API secret in source file',
+              snippet: ln.trim(),
+              invariant: 'Read secret from os.environ["OPENAI_API_KEY"] and rotate exposed key.',
+              tier: 1, model: 'gemini-2.5-flash-lite', savings: 95,
+              demoDiff: '--- a/billing_handler.py\n+++ b/billing_handler.py\n@@ -1,2 +1,3 @@\n-OPENAI_KEY = "sk-proj-9aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1u"\n+import os\n+OPENAI_KEY = os.environ["OPENAI_API_KEY"]'
+            });
+          }
+          if (/\beval\s*\(/.test(ln)) {
+            findings.push({
+              category: 'SECURITY', severity: 'CRITICAL', line: lineNo,
+              title: 'Arbitrary code execution via eval()',
+              snippet: ln.trim(),
+              invariant: 'Replace eval() with ast.literal_eval() or an explicit safe arithmetic parser.',
+              tier: 2, model: 'gemini-3.8-flash', savings: 82,
+              demoDiff: '--- a/billing_handler.py\n+++ b/billing_handler.py\n@@ -1,5 +1,6 @@\n+import ast\n+\n def compute_discount(expr):\n-    return eval(expr)\n+    return ast.literal_eval(expr)'
+            });
+          }
+          if (/SELECT\s+.*f["'].*\{.*\}|execute\s*\(\s*f["']/.test(ln)) {
+            findings.push({
+              category: 'SECURITY', severity: 'CRITICAL', line: lineNo,
+              title: 'SQL injection via f-string query interpolation',
+              snippet: ln.trim(),
+              invariant: 'Use parameterized SQL placeholders (?) and pass values as a tuple.',
+              tier: 2, model: 'gemini-3.8-flash', savings: 82,
+              demoDiff: '--- a/user_repo.py\n+++ b/user_repo.py\n@@ -1,4 +1,3 @@\n def get_user(cursor, email):\n-    query = f"SELECT * FROM users WHERE email = \'{email}\'"\n-    cursor.execute(query)\n+    cursor.execute("SELECT * FROM users WHERE email = ?", (email,))\n     return cursor.fetchone()'
+            });
+          }
+        });
+        const penalty = findings.reduce(function (acc, f) {
+          return acc + (f.severity === 'CRITICAL' ? 28 : 16);
+        }, 0);
+        return { score: Math.max(0, 100 - penalty), findings: findings };
+      }
+
+      function buildCtoPrompt(f) {
+        return [
+          'TARGET: source.py:' + f.line + ' (' + f.category + ' · ' + f.severity + ')',
+          'DEFECT: ' + f.title,
+          'EVIDENCE: ' + f.snippet,
+          'REQUIRED_INVARIANT: ' + f.invariant,
+          'CONSTRAINTS:',
+          '- Output a minimal unified diff only. Zero preamble, zero filler.',
+          '- Preserve existing public signatures and add zero external dependencies.'
+        ].join('\n');
+      }
+
+      async function executeCtoFix(f) {
+        const panel = document.getElementById('ctoOutputPanel');
+        const promptPre = document.getElementById('ctoPromptPre');
+        const diffPre = document.getElementById('ctoDiffPre');
+        const badge = document.getElementById('ctoRouteBadge');
+        const title = document.getElementById('ctoOutputTitle');
+        const ctoPrompt = buildCtoPrompt(f);
+
+        panel.classList.remove('hidden');
+        badge.textContent = 'Routed to Tier ' + f.tier + ' · ' + f.model + ' · Save ~' + f.savings + '% vs Frontier';
+        title.textContent = 'Fix for: ' + f.title + ' (line ' + f.line + ')';
+        promptPre.textContent = ctoPrompt;
+
+        if (aiState.provider === 'demo') {
+          diffPre.textContent = f.demoDiff;
+          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+
+        diffPre.textContent = 'Calling ' + aiState.provider.toUpperCase() + ' API directly...';
+        try {
+          let replyText = '';
+          if (aiState.provider === 'gemini') {
+            const resp = await fetch(
+              'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(aiState.apiKey),
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: ctoPrompt + '\n\nSOURCE:\n' + document.getElementById('codeInput').value }] }] })
+              }
+            );
+            const data = await resp.json();
+            if (!resp.ok) throw new Error((data.error && data.error.message) || 'Gemini API error');
+            replyText = data.candidates[0].content.parts[0].text;
+          } else if (aiState.provider === 'openai') {
+            const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiState.apiKey },
+              body: JSON.stringify({
+                model: 'gpt-4o-mini',
+                messages: [{ role: 'user', content: ctoPrompt + '\n\nSOURCE:\n' + document.getElementById('codeInput').value }]
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error((data.error && data.error.message) || 'OpenAI API error');
+            replyText = data.choices[0].message.content;
+          }
+          diffPre.textContent = replyText;
+        } catch (err) {
+          diffPre.textContent = 'Provider call failed (' + err.message + '). Falling back to verified local diff:\n\n' + f.demoDiff;
+        }
+      }
+
+      function renderAuditResults() {
+        const code = document.getElementById('codeInput').value;
+        const t0 = performance.now();
+        const res = auditSourceCode(code);
+        const dt = Math.max(0.2, performance.now() - t0).toFixed(2);
+
+        const badge = document.getElementById('healthBadge');
+        const summary = document.getElementById('auditSummaryText');
+        const list = document.getElementById('findingsList');
+
+        badge.textContent = 'Score: ' + res.score + '/100';
+        badge.className = res.score >= 90
+          ? 'text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+          : 'text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25';
+        summary.textContent = res.findings.length + ' issue(s) found in ' + dt + ' ms';
+
+        if (res.findings.length === 0) {
+          list.innerHTML = '<div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-5 text-sm text-emerald-300 font-mono">ok · 0 issues detected · 100/100 health score.</div>';
+          return;
+        }
+
+        list.innerHTML = '';
+        res.findings.forEach(function (f) {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-[#080A0F] border border-white/10 p-4 space-y-2.5';
+          const sevColor = f.severity === 'CRITICAL' ? 'text-red-400 border-red-500/25 bg-red-500/10' : 'text-amber-300 border-amber-500/25 bg-amber-500/10';
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-[11px] font-mono px-2 py-0.5 rounded border ' + sevColor + '">' + f.severity + ' · ' + f.category + ' · L' + f.line + '</span>' +
+              '<span class="text-[11px] font-mono text-emerald-400">Tier ' + f.tier + ' (-' + f.savings + '%)</span>' +
+            '</div>' +
+            '<p class="text-sm font-semibold text-[#F5F5F7]">' + f.title + '</p>' +
+            '<code class="block text-xs text-[#98A0AE] bg-white/[0.03] rounded-lg px-2.5 py-1.5 overflow-x-auto">' + f.snippet + '</code>' +
+            '<div class="flex flex-wrap gap-2 pt-1">' +
+              '<button type="button" class="fix-ai-btn btn-emerald rounded-lg px-3 py-1.5 text-xs">Fix with Connected AI</button>' +
+              '<button type="button" class="copy-cto-btn btn-secondary rounded-lg px-3 py-1.5 text-xs">Copy CTO Prompt</button>' +
+            '</div>';
+          card.querySelector('.fix-ai-btn').addEventListener('click', function () { executeCtoFix(f); });
+          card.querySelector('.copy-cto-btn').addEventListener('click', function () {
+            copyText(buildCtoPrompt(f), 'Zero-slop CTO prompt copied');
+          });
+          list.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-preset');
+          document.getElementById('codeInput').value = PRESETS[key];
+          document.querySelectorAll('.preset-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'preset-btn text-xs font-mono px-2.5 py-1 rounded-lg bg-white/10 text-white'
+              : 'preset-btn text-xs font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] text-[#98A0AE] hover:text-white';
+          });
+          renderAuditResults();
+        });
+      });
+
+      document.getElementById('runAuditBtn').addEventListener('click', renderAuditResults);
+      document.getElementById('copyCtoOutputBtn').addEventListener('click', function () {
+        copyText(document.getElementById('ctoDiffPre').textContent, 'Unified diff copied');
+      });
+
+      // Init default preset
+      document.getElementById('codeInput').value = PRESETS.loop;
+      renderAuditResults();
+
+      // ================================================================
+      // 7. WEB DEMO: ROUTER SIMULATOR & CACHE COLLISION GUARD
+      // ================================================================
+      function runRouteSim() {
+        const prompt = document.getElementById('routePromptInput').value.trim();
+        const profile = document.getElementById('profileSelect').value;
+        const box = document.getElementById('routeResultBox');
+        if (!prompt) {
+          box.innerHTML = '<span class="text-[#98A0AE]">Enter a prompt above to simulate routing.</span>';
+          return;
+        }
+        let tier = 1;
+        let reason = 'Short classification / extraction task';
+        if (/^!max\b/i.test(prompt)) {
+          tier = 4; reason = 'Explicit !max override flag';
+        } else if (/^!fast\b/i.test(prompt)) {
+          tier = 1; reason = 'Explicit !fast override flag';
+        } else if (/prove|formal|linearizab|theorem|architecture/i.test(prompt)) {
+          tier = 4; reason = 'Formal proof / deep systems reasoning signal';
+        } else if (/refactor|deadlock|async|optimize|sql|kubernetes/i.test(prompt)) {
+          tier = profile === 'eco' ? 2 : 3;
+          reason = 'Multi-step engineering & concurrency signal';
+        } else if (prompt.length > 140) {
+          tier = 2; reason = 'Medium context length & synthesis';
+        }
+
+        const models = {
+          1: { id: 'gemini-2.5-flash-lite', inRate: 0.10, save: 95.0 },
+          2: { id: 'gemini-3.8-flash', inRate: 0.75, save: 62.5 },
+          3: { id: 'gpt-6.1-sol', inRate: 2.00, save: 0.0 },
+          4: { id: 'claude-opus-5.5', inRate: 4.00, save: 0.0 }
+        };
+        const m = models[tier];
+        box.innerHTML =
+          '<div class="flex justify-between"><span class="text-[#98A0AE]">Selected Model</span><span class="text-[#F5F5F7] font-semibold">' + m.id + ' (Tier ' + tier + ')</span></div>' +
+          '<div class="flex justify-between"><span class="text-[#98A0AE]">Input Rate</span><span class="text-[#E6DDD6]">$' + m.inRate.toFixed(2) + ' / 1M tokens</span></div>' +
+          '<div class="flex justify-between"><span class="text-[#98A0AE]">Savings vs T3 Baseline</span><span class="text-emerald-400">' + m.save.toFixed(1) + '%</span></div>' +
+          '<div class="pt-1.5 border-t border-white/10 text-[#98A0AE]">Signal: ' + reason + '</div>';
+      }
+
+      document.getElementById('routeTestBtn').addEventListener('click', runRouteSim);
+      document.getElementById('profileSelect').addEventListener('change', runRouteSim);
+      document.querySelectorAll('.sample-route-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.getElementById('routePromptInput').value = b.getAttribute('data-sample');
+          runRouteSim();
+        });
+      });
+      runRouteSim();
+
+      function extractEntities(s) {
+        const nums = (s.match(/#?\d+(?:\.\d+)?/g) || []).sort().join(',');
+        const neg = /\b(not|never|no|disable|cancel|deny|reject)\b/i.test(s) ? 'NEG' : 'POS';
+        return { nums: nums, neg: neg };
+      }
+
+      function runCacheSim() {
+        const a = document.getElementById('cacheA').value;
+        const b = document.getElementById('cacheB').value;
+        const ea = extractEntities(a);
+        const eb = extractEntities(b);
+        const box = document.getElementById('cacheResultBox');
+
+        if (ea.nums !== eb.nums) {
+          box.innerHTML = '<span class="text-amber-300 font-semibold">BLOCKED (Entity Guard MISS)</span><br /><span class="text-[#98A0AE]">Numeric/ID signature mismatch: [' + (ea.nums || 'none') + '] vs [' + (eb.nums || 'none') + ']. Cache collision prevented.</span>';
+        } else if (ea.neg !== eb.neg) {
+          box.innerHTML = '<span class="text-amber-300 font-semibold">BLOCKED (Polarity Guard MISS)</span><br /><span class="text-[#98A0AE]">Negation polarity flipped (' + ea.neg + ' vs ' + eb.neg + '). Safe miss enforced.</span>';
+        } else {
+          box.innerHTML = '<span class="text-emerald-400 font-semibold">VERIFIED CACHE HIT ($0.00000 · 0.18 ms)</span><br /><span class="text-[#98A0AE]">Entities [' + (ea.nums || 'none') + '] and polarity [' + ea.neg + '] match identically.</span>';
+        }
+      }
+
+      document.getElementById('cacheA').addEventListener('input', runCacheSim);
+      document.getElementById('cacheB').addEventListener('input', runCacheSim);
+      document.querySelectorAll('.cache-pair-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const p = b.getAttribute('data-pair');
+          if (p === 'invoice') {
+            document.getElementById('cacheA').value = 'Approve refund for invoice #1042 immediately';
+            document.getElementById('cacheB').value = 'Approve refund for invoice #1043 immediately';
+          } else if (p === 'negation') {
+            document.getElementById('cacheA').value = 'Approve refund for invoice #1042 immediately';
+            document.getElementById('cacheB').value = 'Do NOT approve refund for invoice #1042 immediately';
+          } else {
+            document.getElementById('cacheA').value = 'Approve refund for invoice #1042 immediately';
+            document.getElementById('cacheB').value = 'Please approve the refund for invoice #1042 right away';
+          }
+          runCacheSim();
+        });
+      });
+      runCacheSim();
+
+      // ================================================================
+      // 8. SCROLL REVEAL OBSERVER
+      // ================================================================
+      function checkReveals() {
+        const els = document.querySelectorAll('.reveal');
+        const vh = window.innerHeight;
+        els.forEach(function (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.92) el.classList.add('visible');
+        });
+      }
+      window.addEventListener('scroll', checkReveals, { passive: true });
+      window.addEventListener('load', function () {
+        initThreeBackground();
+        checkReveals();
+      });
+      checkReveals();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arna07nandi.github.io/ROUTE-ZERO/sitemap.xml

@@ -1,0 +1,91 @@
+name: RouteZero CI & Code Audit
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  test-matrix:
+    name: Unit, Concurrency & Chaos Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install RouteZero (zero external deps)
+        run: pip install --no-deps -e .
+
+      - name: Run full unit + rigorous stress/chaos test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify CLI commands (version, models, route, audit --no-color)
+        run: |
+          routezero --version
+          routezero models --no-color
+          routezero route "Fix this Python async SQL crash" --no-color
+
+  self-audit:
+    name: RouteZero 4-Pillar Self-Audit & SARIF
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install RouteZero (zero external deps)
+        run: pip install --no-deps -e .
+
+      - name: Run 4-pillar audit on routezero/ package (95+ health floor)
+        run: routezero audit routezero/ --min-score 95 --sarif routezero.sarif --map routezero-impact-map.html
+
+      - name: Upload SARIF for inline GitHub PR annotations
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: routezero.sarif
+
+      - name: Upload Impact Mind Map artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: routezero-audit-report
+          path: routezero-impact-map.html
+
+  docs-and-deploy-verify:
+    name: Verify GitHub Pages Docs & Docker Config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify docs/ pages and benchmark JSON integrity
+        run: |
+          python3 - << 'PY'
+          import json, os
+          for p in ("docs/index.html", "docs/paper.html", "docs/benchmark.html", "Dockerfile", "benchmarks/results.json"):
+              assert os.path.isfile(p) and os.path.getsize(p) > 200, f"Missing or empty: {p}"
+          html = open("docs/index.html", encoding="utf-8").read()
+          assert "</html>" in html and "RouteZero" in html, "Malformed docs/index.html"
+          data = json.loads(open("benchmarks/results.json", encoding="utf-8").read())
+          assert isinstance(data, dict) and len(data) > 0, "Invalid benchmarks/results.json"
+          print("Docs, Dockerfile, and benchmark artifacts verified OK.")
+          PY
